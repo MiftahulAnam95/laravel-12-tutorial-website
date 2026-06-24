@@ -1,0 +1,4448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Laravel 12 — Admin Panel & Frontend dari Nol sampai Deploy</title>
+    <meta name="description" content="Panduan lengkap membangun aplikasi web Laravel 12 dengan Admin Panel dan Frontend menggunakan Bootstrap 5, dari instalasi hingga deployment.">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Highlight.js Theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --laravel-red: #FF2D20;
+            --laravel-dark: #1a1a2e;
+            --sidebar-bg: #0f0f1a;
+            --sidebar-width: 320px;
+            --topbar-height: 4px;
+            --accent-orange: #FF6B35;
+            --accent-gradient: linear-gradient(135deg, #FF2D20, #FF6B35);
+            --code-bg: #1e1e2e;
+            --card-bg: #16162a;
+            --text-muted-custom: #8892b0;
+            --border-color: #2a2a4a;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --danger-color: #ef4444;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a1a;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            line-height: 1.8;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: var(--topbar-height);
+            background: var(--accent-gradient);
+            z-index: 10000;
+            transition: width 0.1s linear;
+        }
+
+        /* ===== SIDEBAR ===== */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-logo .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-search {
+            padding: 1rem 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .sidebar-search input:focus {
+            border-color: var(--laravel-red);
+        }
+
+        .sidebar-search-wrapper {
+            position: relative;
+        }
+
+        .sidebar-search-wrapper i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted-custom);
+            font-size: 0.85rem;
+        }
+
+        .sidebar-progress {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .sidebar-progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted-custom);
+            margin-bottom: 0.4rem;
+        }
+
+        .sidebar-progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .sidebar-progress-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 3px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem 0;
+        }
+
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+
+        .nav-phase {
+            padding: 0.25rem 0;
+        }
+
+        .nav-phase-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--laravel-red);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .nav-phase-title:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .nav-phase-title .phase-badge {
+            background: var(--accent-gradient);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .nav-phase-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-phase-items li a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1.5rem 0.4rem 3rem;
+            font-size: 0.82rem;
+            color: var(--text-muted-custom);
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-phase-items li a:hover,
+        .nav-phase-items li a.active {
+            color: #fff;
+            background: rgba(255,45,32,0.08);
+            border-left-color: var(--laravel-red);
+        }
+
+        .nav-phase-items li a .nav-check {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .nav-phase-items li a .nav-check.checked {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .nav-phase-items.collapsed { display: none; }
+
+        /* ===== MAIN CONTENT ===== */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding-top: var(--topbar-height);
+        }
+
+        .content-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem 4rem;
+        }
+
+        /* ===== MOBILE HAMBURGER ===== */
+        #mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 1100;
+            width: 44px;
+            height: 44px;
+            background: var(--laravel-red);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(255,45,32,0.3);
+        }
+
+        #sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+        }
+
+        @media (max-width: 991px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+            #main-content {
+                margin-left: 0;
+            }
+            #mobile-toggle {
+                display: flex;
+            }
+            #sidebar-overlay.show {
+                display: block;
+            }
+            .content-wrapper {
+                padding: 1.5rem 1rem 3rem;
+            }
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero-section {
+            text-align: center;
+            padding: 3rem 0 2rem;
+        }
+
+        .hero-section .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,45,32,0.15);
+            color: var(--laravel-red);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,45,32,0.3);
+        }
+
+        .hero-section h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, #ccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-section h1 span {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-section .hero-desc {
+            font-size: 1.1rem;
+            color: var(--text-muted-custom);
+            max-width: 650px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--laravel-red);
+        }
+
+        .hero-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted-custom);
+        }
+
+        /* ===== SECTION STYLES ===== */
+        .tutorial-section {
+            padding: 2.5rem 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-badge {
+            background: var(--accent-gradient);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .section-header-text h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 0 0 0.25rem;
+            color: #fff;
+        }
+
+        .section-header-text .section-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.82rem;
+            color: var(--text-muted-custom);
+        }
+
+        .section-header-text .section-meta i {
+            margin-right: 0.25rem;
+        }
+
+        .section-objective {
+            background: rgba(255,45,32,0.08);
+            border: 1px solid rgba(255,45,32,0.2);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-objective h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--laravel-red);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-objective p, .section-objective ul {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .section-objective ul {
+            padding-left: 1.25rem;
+        }
+
+        /* ===== CODE BLOCKS ===== */
+        .code-block {
+            margin: 1.5rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--code-bg);
+        }
+
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.8rem;
+        }
+
+        .code-block-header .file-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted-custom);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
+
+        .code-block-header .file-label .file-icon {
+            font-size: 1rem;
+        }
+
+        .copy-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted-custom);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .copy-btn.copied {
+            background: rgba(16,185,129,0.2);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+        }
+
+        .code-block pre code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .code-block pre::-webkit-scrollbar { height: 6px; }
+        .code-block pre::-webkit-scrollbar-track { background: transparent; }
+        .code-block pre::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        /* Terminal code block */
+        .code-block.terminal {
+            border-color: rgba(16,185,129,0.3);
+        }
+
+        .code-block.terminal .code-block-header {
+            background: rgba(16,185,129,0.1);
+        }
+
+        .code-block.terminal .file-label {
+            color: var(--success-color);
+        }
+
+        /* ===== CALLOUT BOXES ===== */
+        .callout {
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: 1.5rem 0;
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            border: 1px solid;
+        }
+
+        .callout-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .callout-content h5 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .callout-content p { margin: 0; }
+
+        .callout.info {
+            background: rgba(59,130,246,0.08);
+            border-color: rgba(59,130,246,0.3);
+        }
+        .callout.info .callout-icon { color: var(--info-color); }
+        .callout.info h5 { color: var(--info-color); }
+
+        .callout.warning {
+            background: rgba(245,158,11,0.08);
+            border-color: rgba(245,158,11,0.3);
+        }
+        .callout.warning .callout-icon { color: var(--warning-color); }
+        .callout.warning h5 { color: var(--warning-color); }
+
+        .callout.tip {
+            background: rgba(16,185,129,0.08);
+            border-color: rgba(16,185,129,0.3);
+        }
+        .callout.tip .callout-icon { color: var(--success-color); }
+        .callout.tip h5 { color: var(--success-color); }
+
+        .callout.danger {
+            background: rgba(239,68,68,0.08);
+            border-color: rgba(239,68,68,0.3);
+        }
+        .callout.danger .callout-icon { color: var(--danger-color); }
+        .callout.danger h5 { color: var(--danger-color); }
+
+        /* ===== TABS ===== */
+        .custom-tabs {
+            margin: 1.5rem 0;
+        }
+
+        .custom-tabs .tab-buttons {
+            display: flex;
+            gap: 0.25rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 0;
+        }
+
+        .custom-tabs .tab-btn {
+            padding: 0.6rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted-custom);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .custom-tabs .tab-btn:hover {
+            color: #fff;
+        }
+
+        .custom-tabs .tab-btn.active {
+            color: var(--laravel-red);
+            border-bottom-color: var(--laravel-red);
+        }
+
+        .custom-tabs .tab-content {
+            display: none;
+        }
+
+        .custom-tabs .tab-content.active {
+            display: block;
+        }
+
+        /* ===== CHECKLIST ===== */
+        .phase-checklist {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .phase-checklist h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            display: none;
+        }
+
+        .checklist-box {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .checklist-item.checked .checklist-box {
+            background: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .checklist-item.checked .checklist-box::after {
+            content: '✓';
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .checklist-label {
+            font-size: 0.88rem;
+            color: #ccc;
+            transition: all 0.2s;
+        }
+
+        .checklist-item.checked .checklist-label {
+            text-decoration: line-through;
+            color: var(--text-muted-custom);
+        }
+
+        .mark-done-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mark-done-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255,45,32,0.3);
+        }
+
+        .mark-done-btn.completed {
+            background: var(--success-color);
+        }
+
+        /* ===== TROUBLESHOOTING ===== */
+        .troubleshoot {
+            background: rgba(245,158,11,0.06);
+            border: 1px solid rgba(245,158,11,0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .troubleshoot h4 {
+            color: var(--warning-color);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .troubleshoot-item {
+            margin-bottom: 1rem;
+        }
+
+        .troubleshoot-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .troubleshoot-item strong {
+            color: #f0c674;
+            font-size: 0.88rem;
+        }
+
+        .troubleshoot-item p {
+            margin: 0.25rem 0 0;
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+
+        /* ===== BACK TO TOP ===== */
+        #back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 48px;
+            height: 48px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(255,45,32,0.3);
+            transition: all 0.3s;
+        }
+
+        #back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255,45,32,0.4);
+        }
+
+        #back-to-top.show {
+            display: flex;
+        }
+
+        /* ===== CONTENT TYPOGRAPHY ===== */
+        .content-wrapper h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #e2e8f0;
+        }
+
+        .content-wrapper p {
+            font-size: 0.93rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .content-wrapper ul, .content-wrapper ol {
+            font-size: 0.93rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+
+        .content-wrapper li {
+            margin-bottom: 0.35rem;
+        }
+
+        .content-wrapper strong {
+            color: #f1f5f9;
+        }
+
+        .inline-code {
+            background: rgba(255,255,255,0.1);
+            padding: 0.15rem 0.45rem;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--laravel-red);
+        }
+
+        /* ===== FAQ ===== */
+        .faq-item {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            background: var(--card-bg);
+            border: none;
+            padding: 1rem 1.25rem;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.2s;
+        }
+
+        .faq-question:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .faq-question i {
+            transition: transform 0.3s;
+            color: var(--text-muted-custom);
+        }
+
+        .faq-question.active i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            display: none;
+            padding: 0 1.25rem 1rem;
+            background: var(--card-bg);
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        .faq-answer.show {
+            display: block;
+        }
+
+        /* ===== STEP NUMBERS ===== */
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: var(--accent-gradient);
+            color: white;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ===== TABLE STYLING ===== */
+        .content-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.88rem;
+        }
+
+        .content-wrapper table th {
+            background: rgba(255,255,255,0.05);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #e2e8f0;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .content-wrapper table td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: #cbd5e1;
+        }
+
+        /* ===== FOOTER ===== */
+        .tutorial-footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted-custom);
+            font-size: 0.85rem;
+        }
+
+        .tutorial-footer a {
+            color: var(--laravel-red);
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .hero-section h1 {
+                font-size: 1.6rem;
+            }
+            .hero-stats {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div id="progress-bar"></div>
+
+<!-- Mobile Toggle -->
+<button id="mobile-toggle" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
+
+<!-- Sidebar Overlay -->
+<div id="sidebar-overlay"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+    <div class="sidebar-header">
+        <a href="#" class="sidebar-logo" onclick="scrollToTop();return false;">
+            <span class="logo-icon"><i class="bi bi-braces"></i></span>
+            <div>
+                <div>Laravel 12 Tutorial</div>
+                <div style="font-size:0.7rem;font-weight:400;color:var(--text-muted-custom);">Admin Panel & Frontend</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="sidebar-search">
+        <div class="sidebar-search-wrapper">
+            <i class="bi bi-search"></i>
+            <input type="text" id="sidebar-search-input" placeholder="Cari topik...">
+        </div>
+    </div>
+
+    <div class="sidebar-progress">
+        <div class="sidebar-progress-text">
+            <span>Progress Tutorial</span>
+            <span id="progress-percent">0%</span>
+        </div>
+        <div class="sidebar-progress-bar">
+            <div class="sidebar-progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- Populated by JS -->
+    </nav>
+</aside>
+
+<!-- Main Content -->
+<main id="main-content">
+<div class="content-wrapper">
+
+<!-- ============ HERO ============ -->
+<section class="hero-section" id="hero">
+    <div class="hero-badge"><i class="bi bi-stars"></i> Panduan Lengkap 2025</div>
+    <h1>Belajar <span>Laravel 12</span><br>dari Nol sampai Deploy</h1>
+    <p class="hero-desc">Tutorial step-by-step membangun aplikasi web lengkap dengan Admin Panel dan Frontend menggunakan Laravel 12, Bootstrap 5, dan MySQL — mulai dari setup environment hingga deployment production.</p>
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <div class="hero-stat-value">10</div>
+            <div class="hero-stat-label">Fase Tutorial</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-value">~8 jam</div>
+            <div class="hero-stat-label">Total Estimasi</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-value">50+</div>
+            <div class="hero-stat-label">Blok Kode</div>
+        </div>
+        <div class="hero-stat">
+            <div class="hero-stat-value">100%</div>
+            <div class="hero-stat-label">Gratis</div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 0 — PERSIAPAN ENVIRONMENT -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-0" data-phase="0">
+    <div class="section-header">
+        <div class="section-badge">0</div>
+        <div class="section-header-text">
+            <h2>Persiapan Environment</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~30 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Pemula</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Menginstall semua software yang dibutuhkan untuk development Laravel 12</li>
+            <li>Memastikan versi PHP, Composer, Node.js, dan Git sudah sesuai</li>
+            <li>Menyiapkan terminal dan code editor</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Install PHP 8.2+</h3>
+    <p>Laravel 12 membutuhkan minimal <strong>PHP 8.2</strong>. Berikut cara install sesuai OS kamu:</p>
+
+    <div class="custom-tabs" data-tab-group="php-install">
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="windows">Windows</button>
+            <button class="tab-btn" data-tab="macos">macOS</button>
+            <button class="tab-btn" data-tab="linux">Linux (Ubuntu)</button>
+        </div>
+        <div class="tab-content active" data-tab-content="windows">
+            <p>Download dan install <a href="https://herd.laravel.com" target="_blank" style="color:var(--laravel-red);">Laravel Herd</a> (recommended — sudah include PHP, Composer, dan Node.js) atau install manual:</p>
+            <div class="code-block terminal">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal (PowerShell)</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash"># Download PHP dari https://windows.php.net/download
+# Extract ke C:\php
+# Tambahkan C:\php ke System PATH
+
+# Atau install via Chocolatey:
+choco install php --version=8.3
+
+# Verifikasi
+php -v</code></pre>
+            </div>
+        </div>
+        <div class="tab-content" data-tab-content="macos">
+            <div class="code-block terminal">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash"># Via Homebrew
+brew install php@8.3
+
+# Verifikasi
+php -v</code></pre>
+            </div>
+        </div>
+        <div class="tab-content" data-tab-content="linux">
+            <div class="code-block terminal">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash">sudo apt update
+sudo add-apt-repository ppa:ondrej/php
+sudo apt install php8.3 php8.3-cli php8.3-common php8.3-curl \
+    php8.3-mbstring php8.3-xml php8.3-zip php8.3-mysql php8.3-sqlite3
+
+# Verifikasi
+php -v</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <h3><span class="step-number">2</span> Install Composer</h3>
+    <p>Composer adalah dependency manager untuk PHP. Laravel menggunakan Composer untuk mengelola package.</p>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Download dan install dari https://getcomposer.org/download/
+
+# Linux / macOS:
+php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+php composer-setup.php
+sudo mv composer.phar /usr/local/bin/composer
+
+# Verifikasi
+composer --version
+# Output: Composer version 2.x.x</code></pre>
+    </div>
+
+    <h3><span class="step-number">3</span> Install Node.js & NPM</h3>
+    <p>Node.js diperlukan untuk menjalankan Vite (asset bundler yang digunakan Laravel 12). Minimal versi 18+.</p>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Download dari https://nodejs.org (pilih versi LTS)
+# Atau via nvm (recommended):
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+nvm install 20
+nvm use 20
+
+# Verifikasi
+node -v   # Output: v20.x.x
+npm -v    # Output: 10.x.x</code></pre>
+    </div>
+
+    <h3><span class="step-number">4</span> Install Git</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Windows: download dari https://git-scm.com
+# macOS: brew install git
+# Linux: sudo apt install git
+
+git --version
+# Output: git version 2.x.x
+
+# Konfigurasi awal
+git config --global user.name "Nama Kamu"
+git config --global user.email "email@kamu.com"</code></pre>
+    </div>
+
+    <h3><span class="step-number">5</span> Install Code Editor</h3>
+    <p>Kami merekomendasikan <strong>Visual Studio Code</strong> dengan extension berikut:</p>
+    <ul>
+        <li><strong>PHP Intelephense</strong> — autocomplete PHP</li>
+        <li><strong>Laravel Blade Snippets</strong> — syntax Blade</li>
+        <li><strong>Laravel Extra Intellisense</strong> — helper Laravel</li>
+        <li><strong>DotENV</strong> — highlighting file .env</li>
+    </ul>
+
+    <h3><span class="step-number">6</span> Cek Semua Versi Tools</h3>
+    <p>Pastikan semua tools sudah terinstall dengan benar:</p>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Cek Semua Versi</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php -v          # PHP 8.2+ ✅
+composer -V     # Composer 2.x ✅
+node -v         # Node 18+ ✅
+npm -v          # NPM 9+ ✅
+git --version   # Git 2.x ✅</code></pre>
+    </div>
+
+    <div class="callout tip">
+        <div class="callout-icon"><i class="bi bi-lightbulb"></i></div>
+        <div class="callout-content">
+            <h5>Tips: Laravel Herd</h5>
+            <p>Jika kamu pengguna Windows atau macOS, <strong>Laravel Herd</strong> (<a href="https://herd.laravel.com" target="_blank" style="color:var(--success-color)">herd.laravel.com</a>) menginstall PHP, Composer, dan Node.js sekaligus dalam satu klik. Sangat direkomendasikan untuk pemula!</p>
+        </div>
+    </div>
+
+    <!-- Troubleshooting -->
+    <div class="troubleshoot">
+        <h4><i class="bi bi-bug"></i> Troubleshooting</h4>
+        <div class="troubleshoot-item">
+            <strong>❌ "php is not recognized as a command"</strong>
+            <p>PHP belum ditambahkan ke System PATH. Di Windows, tambahkan path folder PHP ke Environment Variables.</p>
+        </div>
+        <div class="troubleshoot-item">
+            <strong>❌ "composer: command not found"</strong>
+            <p>Pastikan composer.phar sudah dipindahkan ke <span class="inline-code">/usr/local/bin/composer</span> (Linux/Mac) atau folder PHP ada di PATH (Windows).</p>
+        </div>
+        <div class="troubleshoot-item">
+            <strong>❌ PHP extension missing saat install Laravel</strong>
+            <p>Install extension yang diminta: <span class="inline-code">sudo apt install php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip</span></p>
+        </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="phase-checklist" data-phase-id="0">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 0</h4>
+        <label class="checklist-item" data-check="0-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">PHP 8.2+ terinstall dan berjalan</span>
+        </label>
+        <label class="checklist-item" data-check="0-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Composer 2.x terinstall</span>
+        </label>
+        <label class="checklist-item" data-check="0-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Node.js 18+ dan NPM terinstall</span>
+        </label>
+        <label class="checklist-item" data-check="0-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Git terinstall dan terkonfigurasi</span>
+        </label>
+        <label class="checklist-item" data-check="0-5">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Code editor siap digunakan</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(0)"><i class="bi bi-check2-all"></i> Tandai Fase 0 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 1 — INISIALISASI PROJECT -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-1" data-phase="1">
+    <div class="section-header">
+        <div class="section-badge">1</div>
+        <div class="section-header-text">
+            <h2>Inisialisasi Project Laravel 12</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~20 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Pemula</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Membuat project Laravel 12 baru</li>
+            <li>Memahami struktur folder Laravel</li>
+            <li>Konfigurasi file .env</li>
+            <li>Menjalankan development server</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Buat Project Laravel 12 Baru</h3>
+    <p>Buka terminal dan jalankan perintah berikut untuk membuat project baru. Kita akan membuat project bernama <span class="inline-code">laravel-admin-app</span>:</p>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Buat project baru (tanpa starter kit)
+composer create-project laravel/laravel laravel-admin-app
+
+# Masuk ke folder project
+cd laravel-admin-app
+
+# Jalankan development server
+php artisan serve</code></pre>
+    </div>
+
+    <p>Buka browser dan akses <span class="inline-code">http://127.0.0.1:8000</span>. Kamu akan melihat halaman welcome Laravel 12! 🎉</p>
+
+    <div class="callout info">
+        <div class="callout-icon"><i class="bi bi-info-circle"></i></div>
+        <div class="callout-content">
+            <h5>Laravel 12 Installer</h5>
+            <p>Kamu juga bisa menggunakan <span class="inline-code">laravel new laravel-admin-app</span> jika Laravel Installer sudah terinstall global. Saat diminta starter kit, pilih <strong>"None"</strong> karena kita akan setup semuanya manual.</p>
+        </div>
+    </div>
+
+    <h3><span class="step-number">2</span> Struktur Folder Laravel 12</h3>
+    <p>Berikut penjelasan folder-folder penting dalam project Laravel 12:</p>
+
+    <table>
+        <thead>
+            <tr><th>Folder/File</th><th>Fungsi</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><span class="inline-code">app/</span></td><td>Core logic: Models, Controllers, Middleware, Providers</td></tr>
+            <tr><td><span class="inline-code">app/Http/Controllers/</span></td><td>Semua controller untuk handle request</td></tr>
+            <tr><td><span class="inline-code">app/Models/</span></td><td>Eloquent model untuk interaksi database</td></tr>
+            <tr><td><span class="inline-code">bootstrap/</span></td><td>File bootstrap framework & cache</td></tr>
+            <tr><td><span class="inline-code">config/</span></td><td>Semua file konfigurasi (app, auth, database, dll)</td></tr>
+            <tr><td><span class="inline-code">database/</span></td><td>Migration, Seeder, dan Factory</td></tr>
+            <tr><td><span class="inline-code">public/</span></td><td>Entry point (index.php), aset publik (CSS, JS, images)</td></tr>
+            <tr><td><span class="inline-code">resources/</span></td><td>Views (Blade), CSS, JS mentah</td></tr>
+            <tr><td><span class="inline-code">routes/</span></td><td>Definisi routes: web.php, api.php, console.php</td></tr>
+            <tr><td><span class="inline-code">storage/</span></td><td>File upload, log, cache, compiled views</td></tr>
+            <tr><td><span class="inline-code">tests/</span></td><td>Unit test dan feature test</td></tr>
+            <tr><td><span class="inline-code">.env</span></td><td>Environment variables (JANGAN commit ke Git!)</td></tr>
+            <tr><td><span class="inline-code">artisan</span></td><td>CLI tool Laravel</td></tr>
+            <tr><td><span class="inline-code">composer.json</span></td><td>Dependencies PHP</td></tr>
+            <tr><td><span class="inline-code">package.json</span></td><td>Dependencies JS/Node</td></tr>
+            <tr><td><span class="inline-code">vite.config.js</span></td><td>Konfigurasi Vite (asset bundler)</td></tr>
+        </tbody>
+    </table>
+
+    <h3><span class="step-number">3</span> Konfigurasi File .env</h3>
+    <p>Buka file <span class="inline-code">.env</span> di root project dan sesuaikan pengaturan dasar:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> .env</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-ini">APP_NAME="Laravel Admin App"
+APP_ENV=local
+APP_KEY=base64:... # Sudah otomatis digenerate
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+# Database (akan kita set di Fase 2)
+DB_CONNECTION=sqlite
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=laravel_admin
+# DB_USERNAME=root
+# DB_PASSWORD=</code></pre>
+    </div>
+
+    <h3><span class="step-number">4</span> Generate App Key & Jalankan Migration</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># App key biasanya sudah digenerate saat create-project
+# Tapi jika belum:
+php artisan key:generate
+
+# Buat file database SQLite (jika pakai SQLite)
+touch database/database.sqlite
+
+# Jalankan migration awal
+php artisan migrate</code></pre>
+    </div>
+
+    <div class="callout tip">
+        <div class="callout-icon"><i class="bi bi-lightbulb"></i></div>
+        <div class="callout-content">
+            <h5>Kenapa SQLite untuk Development?</h5>
+            <p>SQLite tidak memerlukan server database terpisah — cocok untuk belajar. Kita akan bahas setup MySQL juga di Fase 2.</p>
+        </div>
+    </div>
+
+    <div class="troubleshoot">
+        <h4><i class="bi bi-bug"></i> Troubleshooting</h4>
+        <div class="troubleshoot-item">
+            <strong>❌ "Could not find driver" saat migrate</strong>
+            <p>Install extension SQLite: <span class="inline-code">sudo apt install php8.3-sqlite3</span> lalu restart terminal.</p>
+        </div>
+        <div class="troubleshoot-item">
+            <strong>❌ Permission denied pada storage/</strong>
+            <p>Jalankan: <span class="inline-code">chmod -R 775 storage bootstrap/cache</span></p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="1">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 1</h4>
+        <label class="checklist-item" data-check="1-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Project Laravel 12 berhasil dibuat</span>
+        </label>
+        <label class="checklist-item" data-check="1-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">php artisan serve berjalan dan halaman welcome muncul</span>
+        </label>
+        <label class="checklist-item" data-check="1-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">File .env sudah dikonfigurasi</span>
+        </label>
+        <label class="checklist-item" data-check="1-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Migration awal berhasil dijalankan</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(1)"><i class="bi bi-check2-all"></i> Tandai Fase 1 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 2 — SETUP DATABASE -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-2" data-phase="2">
+    <div class="section-header">
+        <div class="section-badge">2</div>
+        <div class="section-header-text">
+            <h2>Setup Database</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~20 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Pemula</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Memilih dan mengkonfigurasi database (MySQL atau SQLite)</li>
+            <li>Memahami konsep Migration, Seeder, dan Factory</li>
+            <li>Menjalankan dan membuat migration sendiri</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Pilih Database: MySQL vs SQLite</h3>
+
+    <div class="custom-tabs" data-tab-group="db-setup">
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="sqlite">SQLite (Mudah)</button>
+            <button class="tab-btn" data-tab="mysql">MySQL</button>
+        </div>
+        <div class="tab-content active" data-tab-content="sqlite">
+            <p>SQLite menyimpan database dalam satu file. Tidak perlu install server database. Cocok untuk development dan belajar.</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">📄</span> .env — Konfigurasi SQLite</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-ini">DB_CONNECTION=sqlite
+# Tidak perlu set DB_HOST, DB_PORT, DB_DATABASE, dll
+# Laravel otomatis menggunakan database/database.sqlite</code></pre>
+            </div>
+            <div class="code-block terminal">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash"># Buat file database (jika belum ada)
+touch database/database.sqlite
+
+# Jalankan migration
+php artisan migrate</code></pre>
+            </div>
+        </div>
+        <div class="tab-content" data-tab-content="mysql">
+            <p>MySQL untuk production-ready setup. Install MySQL Server terlebih dahulu lalu buat database baru.</p>
+            <div class="code-block terminal">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal — Buat Database MySQL</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash"># Login ke MySQL
+mysql -u root -p
+
+# Buat database baru
+CREATE DATABASE laravel_admin;
+EXIT;</code></pre>
+            </div>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">📄</span> .env — Konfigurasi MySQL</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-ini">DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=laravel_admin
+DB_USERNAME=root
+DB_PASSWORD=password_kamu</code></pre>
+            </div>
+            <div class="code-block terminal">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash"># Jalankan migration
+php artisan migrate</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <h3><span class="step-number">2</span> Memahami Migration</h3>
+    <p><strong>Migration</strong> adalah version control untuk database. Setiap perubahan struktur tabel dibuat dalam file migration, sehingga bisa di-track dan di-rollback.</p>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Perintah Migration</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Jalankan semua migration
+php artisan migrate
+
+# Rollback migration terakhir
+php artisan migrate:rollback
+
+# Reset semua migration dan jalankan ulang
+php artisan migrate:fresh
+
+# Lihat status migration
+php artisan migrate:status</code></pre>
+    </div>
+
+    <h3><span class="step-number">3</span> Memahami Seeder & Factory</h3>
+    <p><strong>Seeder</strong> digunakan untuk mengisi data awal (seed) ke database. <strong>Factory</strong> digunakan untuk generate data dummy/palsu untuk testing.</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> database/seeders/DatabaseSeeder.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // Buat akun admin
+        User::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        // Buat 10 user dummy menggunakan factory
+        User::factory(10)->create();
+    }
+}</code></pre>
+    </div>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Jalankan seeder
+php artisan db:seed
+
+# Atau reset database + jalankan seeder sekaligus
+php artisan migrate:fresh --seed</code></pre>
+    </div>
+
+    <div class="troubleshoot">
+        <h4><i class="bi bi-bug"></i> Troubleshooting</h4>
+        <div class="troubleshoot-item">
+            <strong>❌ "SQLSTATE[HY000] [2002] Connection refused"</strong>
+            <p>MySQL server belum berjalan. Start MySQL: <span class="inline-code">sudo service mysql start</span> atau pastikan XAMPP/MAMP sudah running.</p>
+        </div>
+        <div class="troubleshoot-item">
+            <strong>❌ "Database does not exist"</strong>
+            <p>Untuk SQLite, pastikan file <span class="inline-code">database/database.sqlite</span> sudah dibuat. Untuk MySQL, buat database secara manual terlebih dahulu.</p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="2">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 2</h4>
+        <label class="checklist-item" data-check="2-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Database (SQLite/MySQL) terkonfigurasi di .env</span>
+        </label>
+        <label class="checklist-item" data-check="2-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Migration berhasil dijalankan</span>
+        </label>
+        <label class="checklist-item" data-check="2-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Seeder berjalan — user admin terbuat</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(2)"><i class="bi bi-check2-all"></i> Tandai Fase 2 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 3 — INSTALL BOOTSTRAP 5 -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-3" data-phase="3">
+    <div class="section-header">
+        <div class="section-badge">3</div>
+        <div class="section-header-text">
+            <h2>Install Bootstrap 5 via Vite</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~25 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Pemula</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Install Bootstrap 5.3 dan Bootstrap Icons via NPM</li>
+            <li>Konfigurasi Vite untuk compile assets</li>
+            <li>Membuat layout Blade utama dengan Bootstrap</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Install Dependencies NPM</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Install semua dependencies yang sudah ada di package.json
+npm install
+
+# Install Bootstrap 5 dan Bootstrap Icons
+npm install bootstrap bootstrap-icons
+
+# Install Sass (opsional, tapi recommended untuk kustomisasi Bootstrap)
+npm install -D sass</code></pre>
+    </div>
+
+    <h3><span class="step-number">2</span> Import Bootstrap di Assets</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/css/app.css</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-css">/* Import Bootstrap CSS */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+/* Import Bootstrap Icons */
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* Custom CSS */
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: 700;
+}
+
+.footer {
+    background-color: #212529;
+    color: #adb5bd;
+    padding: 2rem 0;
+}
+
+.btn-primary {
+    background-color: #FF2D20;
+    border-color: #FF2D20;
+}
+
+.btn-primary:hover {
+    background-color: #e0241a;
+    border-color: #e0241a;
+}</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/js/app.js</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-javascript">import './bootstrap';
+
+// Import Bootstrap JS
+import * as bootstrap from 'bootstrap';
+
+// Make bootstrap available globally (optional)
+window.bootstrap = bootstrap;</code></pre>
+    </div>
+
+    <h3><span class="step-number">3</span> Konfigurasi Vite</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> vite.config.js</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-javascript">import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+            ],
+            refresh: true,
+        }),
+    ],
+});</code></pre>
+    </div>
+
+    <h3><span class="step-number">4</span> Jalankan Vite Dev Server</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Tab 1: Laravel Server</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan serve</code></pre>
+    </div>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Tab 2: Vite Dev Server</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">npm run dev</code></pre>
+    </div>
+
+    <div class="callout warning">
+        <div class="callout-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="callout-content">
+            <h5>Dua Terminal!</h5>
+            <p>Kamu perlu menjalankan <strong>dua terminal sekaligus</strong>: satu untuk <span class="inline-code">php artisan serve</span> dan satu lagi untuk <span class="inline-code">npm run dev</span>. Vite akan melakukan hot-reload setiap kali kamu mengubah file CSS/JS.</p>
+        </div>
+    </div>
+
+    <h3><span class="step-number">5</span> Buat Layout Blade Utama</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Buat folder layouts</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">mkdir -p resources/views/layouts</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/layouts/app.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="{{ str_replace('_', '-', app()->getLocale()) }}"&gt;
+&lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;meta name="csrf-token" content="{{ csrf_token() }}"&gt;
+
+    &lt;title&gt;{{ config('app.name', 'Laravel') }} - @yield('title', 'Home')&lt;/title&gt;
+
+    &lt;!-- Fonts --&gt;
+    &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"&gt;
+
+    &lt;!-- Vite Assets --&gt;
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @stack('styles')
+&lt;/head&gt;
+&lt;body&gt;
+    @yield('content')
+
+    @stack('scripts')
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <div class="troubleshoot">
+        <h4><i class="bi bi-bug"></i> Troubleshooting</h4>
+        <div class="troubleshoot-item">
+            <strong>❌ "Vite manifest not found"</strong>
+            <p>Pastikan <span class="inline-code">npm run dev</span> sedang berjalan di terminal terpisah. Error ini muncul jika Vite belum di-start.</p>
+        </div>
+        <div class="troubleshoot-item">
+            <strong>❌ Bootstrap CSS tidak muncul</strong>
+            <p>Periksa import di <span class="inline-code">resources/css/app.css</span>. Pastikan path-nya benar dan <span class="inline-code">npm install</span> sudah dijalankan.</p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="3">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 3</h4>
+        <label class="checklist-item" data-check="3-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Bootstrap 5 dan Bootstrap Icons terinstall via npm</span>
+        </label>
+        <label class="checklist-item" data-check="3-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Bootstrap di-import di app.css dan app.js</span>
+        </label>
+        <label class="checklist-item" data-check="3-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">npm run dev berjalan tanpa error</span>
+        </label>
+        <label class="checklist-item" data-check="3-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Layout Blade utama (app.blade.php) sudah dibuat</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(3)"><i class="bi bi-check2-all"></i> Tandai Fase 3 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 4 — HALAMAN FRONTEND -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-4" data-phase="4">
+    <div class="section-header">
+        <div class="section-badge">4</div>
+        <div class="section-header-text">
+            <h2>Halaman Frontend (Public)</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~45 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Menengah</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Membuat layout frontend dengan navbar dan footer Bootstrap</li>
+            <li>Membuat halaman Home, About, dan Contact</li>
+            <li>Membuat Controller dan Route</li>
+            <li>Implementasi form Contact dengan validasi Laravel</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Buat Layout Frontend</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/layouts/frontend.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.app')
+
+@section('content')
+&lt;!-- Navbar --&gt;
+&lt;nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top"&gt;
+    &lt;div class="container"&gt;
+        &lt;a class="navbar-brand" href="{{ url('/') }}"&gt;
+            &lt;i class="bi bi-braces"&gt;&lt;/i&gt; {{ config('app.name') }}
+        &lt;/a&gt;
+        &lt;button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"&gt;
+            &lt;span class="navbar-toggler-icon"&gt;&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;div class="collapse navbar-collapse" id="navbarNav"&gt;
+            &lt;ul class="navbar-nav ms-auto"&gt;
+                &lt;li class="nav-item"&gt;
+                    &lt;a class="nav-link {{ request()->is('/') ? 'active' : '' }}"
+                       href="{{ url('/') }}"&gt;Home&lt;/a&gt;
+                &lt;/li&gt;
+                &lt;li class="nav-item"&gt;
+                    &lt;a class="nav-link {{ request()->is('about') ? 'active' : '' }}"
+                       href="{{ url('/about') }}"&gt;About&lt;/a&gt;
+                &lt;/li&gt;
+                &lt;li class="nav-item"&gt;
+                    &lt;a class="nav-link {{ request()->is('contact') ? 'active' : '' }}"
+                       href="{{ url('/contact') }}"&gt;Contact&lt;/a&gt;
+                &lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;div class="d-flex ms-3"&gt;
+                @auth
+                    &lt;a href="{{ url('/dashboard') }}" class="btn btn-outline-light btn-sm"&gt;
+                        Dashboard
+                    &lt;/a&gt;
+                @else
+                    &lt;a href="{{ route('login') }}" class="btn btn-outline-light btn-sm me-2"&gt;
+                        Login
+                    &lt;/a&gt;
+                    &lt;a href="{{ route('register') }}" class="btn btn-primary btn-sm"&gt;
+                        Register
+                    &lt;/a&gt;
+                @endauth
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/nav&gt;
+
+&lt;!-- Page Content --&gt;
+&lt;main&gt;
+    @yield('page-content')
+&lt;/main&gt;
+
+&lt;!-- Footer --&gt;
+&lt;footer class="footer mt-auto"&gt;
+    &lt;div class="container"&gt;
+        &lt;div class="row"&gt;
+            &lt;div class="col-md-6"&gt;
+                &lt;h5 class="text-white"&gt;{{ config('app.name') }}&lt;/h5&gt;
+                &lt;p&gt;Dibangun dengan Laravel 12 &amp; Bootstrap 5&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-6 text-md-end"&gt;
+                &lt;p&gt;&amp;copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/footer&gt;
+@endsection</code></pre>
+    </div>
+
+    <h3><span class="step-number">2</span> Buat HomeController</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan make:controller HomeController
+php artisan make:controller ContactController</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Http/Controllers/HomeController.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class HomeController extends Controller
+{
+    public function index()
+    {
+        return view('frontend.home');
+    }
+
+    public function about()
+    {
+        return view('frontend.about');
+    }
+}</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Http/Controllers/ContactController.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class ContactController extends Controller
+{
+    public function show()
+    {
+        return view('frontend.contact');
+    }
+
+    public function submit(Request $request)
+    {
+        // Validasi input
+        $validated = $request->validate([
+            'name'    => 'required|string|max:255',
+            'email'   => 'required|email|max:255',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string|min:10|max:2000',
+        ]);
+
+        // Di sini kamu bisa simpan ke database atau kirim email
+        // Untuk sekarang, kita hanya return flash message
+
+        return back()->with('success', 'Terima kasih! Pesan kamu sudah terkirim.');
+    }
+}</code></pre>
+    </div>
+
+    <h3><span class="step-number">3</span> Definisikan Routes</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> routes/web.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ContactController;
+
+// Frontend Routes
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/about', [HomeController::class, 'about'])->name('about');
+Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');</code></pre>
+    </div>
+
+    <h3><span class="step-number">4</span> Buat Views Frontend</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Buat folder views</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">mkdir -p resources/views/frontend</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/frontend/home.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.frontend')
+
+@section('title', 'Home')
+
+@section('page-content')
+&lt;!-- Hero Section --&gt;
+&lt;section class="bg-dark text-white py-5"&gt;
+    &lt;div class="container text-center py-5"&gt;
+        &lt;h1 class="display-4 fw-bold"&gt;Selamat Datang di {{ config('app.name') }}&lt;/h1&gt;
+        &lt;p class="lead mt-3"&gt;Aplikasi web modern dibangun dengan Laravel 12 dan Bootstrap 5&lt;/p&gt;
+        &lt;a href="{{ url('/about') }}" class="btn btn-primary btn-lg mt-3"&gt;
+            Pelajari Lebih Lanjut &lt;i class="bi bi-arrow-right"&gt;&lt;/i&gt;
+        &lt;/a&gt;
+    &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- Features Section --&gt;
+&lt;section class="py-5"&gt;
+    &lt;div class="container"&gt;
+        &lt;div class="row g-4"&gt;
+            &lt;div class="col-md-4"&gt;
+                &lt;div class="card h-100 border-0 shadow-sm"&gt;
+                    &lt;div class="card-body text-center p-4"&gt;
+                        &lt;i class="bi bi-speedometer2 display-4 text-primary"&gt;&lt;/i&gt;
+                        &lt;h5 class="card-title mt-3"&gt;Cepat &amp; Ringan&lt;/h5&gt;
+                        &lt;p class="card-text text-muted"&gt;
+                            Dibangun dengan performa terbaik menggunakan Laravel 12.
+                        &lt;/p&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-4"&gt;
+                &lt;div class="card h-100 border-0 shadow-sm"&gt;
+                    &lt;div class="card-body text-center p-4"&gt;
+                        &lt;i class="bi bi-shield-check display-4 text-success"&gt;&lt;/i&gt;
+                        &lt;h5 class="card-title mt-3"&gt;Aman&lt;/h5&gt;
+                        &lt;p class="card-text text-muted"&gt;
+                            Authentication dan authorization terpercaya.
+                        &lt;/p&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-4"&gt;
+                &lt;div class="card h-100 border-0 shadow-sm"&gt;
+                    &lt;div class="card-body text-center p-4"&gt;
+                        &lt;i class="bi bi-phone display-4 text-warning"&gt;&lt;/i&gt;
+                        &lt;h5 class="card-title mt-3"&gt;Responsive&lt;/h5&gt;
+                        &lt;p class="card-text text-muted"&gt;
+                            Tampilan sempurna di semua ukuran layar.
+                        &lt;/p&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/section&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/frontend/about.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.frontend')
+
+@section('title', 'About')
+
+@section('page-content')
+&lt;section class="py-5"&gt;
+    &lt;div class="container"&gt;
+        &lt;div class="row justify-content-center"&gt;
+            &lt;div class="col-lg-8"&gt;
+                &lt;h1 class="fw-bold mb-4"&gt;Tentang Kami&lt;/h1&gt;
+                &lt;p class="lead"&gt;
+                    Aplikasi ini adalah contoh project yang dibangun menggunakan
+                    Laravel 12 dengan Admin Panel dan Frontend.
+                &lt;/p&gt;
+                &lt;hr&gt;
+                &lt;h4&gt;Tech Stack&lt;/h4&gt;
+                &lt;ul class="list-group list-group-flush"&gt;
+                    &lt;li class="list-group-item"&gt;
+                        &lt;i class="bi bi-check-circle text-success"&gt;&lt;/i&gt; Laravel 12 (PHP 8.2+)
+                    &lt;/li&gt;
+                    &lt;li class="list-group-item"&gt;
+                        &lt;i class="bi bi-check-circle text-success"&gt;&lt;/i&gt; Bootstrap 5.3
+                    &lt;/li&gt;
+                    &lt;li class="list-group-item"&gt;
+                        &lt;i class="bi bi-check-circle text-success"&gt;&lt;/i&gt; Vite (Asset Bundler)
+                    &lt;/li&gt;
+                    &lt;li class="list-group-item"&gt;
+                        &lt;i class="bi bi-check-circle text-success"&gt;&lt;/i&gt; MySQL / SQLite
+                    &lt;/li&gt;
+                    &lt;li class="list-group-item"&gt;
+                        &lt;i class="bi bi-check-circle text-success"&gt;&lt;/i&gt; Laravel Breeze (Authentication)
+                    &lt;/li&gt;
+                &lt;/ul&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/section&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/frontend/contact.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.frontend')
+
+@section('title', 'Contact')
+
+@section('page-content')
+&lt;section class="py-5"&gt;
+    &lt;div class="container"&gt;
+        &lt;div class="row justify-content-center"&gt;
+            &lt;div class="col-lg-8"&gt;
+                &lt;h1 class="fw-bold mb-4"&gt;Hubungi Kami&lt;/h1&gt;
+
+                {{-- Flash message sukses --}}
+                @if(session('success'))
+                    &lt;div class="alert alert-success alert-dismissible fade show"&gt;
+                        &lt;i class="bi bi-check-circle"&gt;&lt;/i&gt; {{ session('success') }}
+                        &lt;button type="button" class="btn-close" data-bs-dismiss="alert"&gt;&lt;/button&gt;
+                    &lt;/div&gt;
+                @endif
+
+                &lt;form action="{{ route('contact.submit') }}" method="POST"&gt;
+                    @csrf
+
+                    &lt;div class="mb-3"&gt;
+                        &lt;label for="name" class="form-label"&gt;Nama Lengkap&lt;/label&gt;
+                        &lt;input type="text" name="name" id="name"
+                               class="form-control @error('name') is-invalid @enderror"
+                               value="{{ old('name') }}" required&gt;
+                        @error('name')
+                            &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                        @enderror
+                    &lt;/div&gt;
+
+                    &lt;div class="mb-3"&gt;
+                        &lt;label for="email" class="form-label"&gt;Email&lt;/label&gt;
+                        &lt;input type="email" name="email" id="email"
+                               class="form-control @error('email') is-invalid @enderror"
+                               value="{{ old('email') }}" required&gt;
+                        @error('email')
+                            &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                        @enderror
+                    &lt;/div&gt;
+
+                    &lt;div class="mb-3"&gt;
+                        &lt;label for="subject" class="form-label"&gt;Subject&lt;/label&gt;
+                        &lt;input type="text" name="subject" id="subject"
+                               class="form-control @error('subject') is-invalid @enderror"
+                               value="{{ old('subject') }}" required&gt;
+                        @error('subject')
+                            &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                        @enderror
+                    &lt;/div&gt;
+
+                    &lt;div class="mb-3"&gt;
+                        &lt;label for="message" class="form-label"&gt;Pesan&lt;/label&gt;
+                        &lt;textarea name="message" id="message" rows="5"
+                                  class="form-control @error('message') is-invalid @enderror"
+                                  required&gt;{{ old('message') }}&lt;/textarea&gt;
+                        @error('message')
+                            &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                        @enderror
+                    &lt;/div&gt;
+
+                    &lt;button type="submit" class="btn btn-primary"&gt;
+                        &lt;i class="bi bi-send"&gt;&lt;/i&gt; Kirim Pesan
+                    &lt;/button&gt;
+                &lt;/form&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/section&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="callout info">
+        <div class="callout-icon"><i class="bi bi-info-circle"></i></div>
+        <div class="callout-content">
+            <h5>Blade Directives yang Digunakan</h5>
+            <p><span class="inline-code">@extends</span> — mewarisi layout, <span class="inline-code">@section</span> — mengisi section, <span class="inline-code">@csrf</span> — token keamanan form, <span class="inline-code">@error</span> — menampilkan error validasi, <span class="inline-code">{{ old() }}</span> — mengisi kembali input setelah validasi gagal.</p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="4">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 4</h4>
+        <label class="checklist-item" data-check="4-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Layout frontend dengan navbar dan footer selesai</span>
+        </label>
+        <label class="checklist-item" data-check="4-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Halaman Home tampil dengan benar</span>
+        </label>
+        <label class="checklist-item" data-check="4-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Halaman About tampil dengan benar</span>
+        </label>
+        <label class="checklist-item" data-check="4-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Halaman Contact dengan form validasi berfungsi</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(4)"><i class="bi bi-check2-all"></i> Tandai Fase 4 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 5 — AUTENTIKASI (LARAVEL BREEZE) -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-5" data-phase="5">
+    <div class="section-header">
+        <div class="section-badge">5</div>
+        <div class="section-header-text">
+            <h2>Autentikasi (Laravel Breeze)</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~30 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Menengah</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Install Laravel Breeze untuk authentication</li>
+            <li>Mendapat halaman Login, Register, dan Forgot Password otomatis</li>
+            <li>Memodifikasi tampilan Breeze agar sesuai dengan Bootstrap 5</li>
+        </ul>
+    </div>
+
+    <div class="callout info">
+        <div class="callout-icon"><i class="bi bi-info-circle"></i></div>
+        <div class="callout-content">
+            <h5>Catatan tentang Laravel 12</h5>
+            <p>Pada Laravel 12, starter kit bawaan berubah menjadi template berbasis React/Vue/Livewire. Namun, <strong>Laravel Breeze</strong> masih bisa diinstall secara manual dan mendukung Laravel 12. Kita akan menggunakan Breeze dengan stack Blade.</p>
+        </div>
+    </div>
+
+    <h3><span class="step-number">1</span> Install Laravel Breeze</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Install Breeze package
+composer require laravel/breeze --dev
+
+# Install Breeze dengan stack Blade
+php artisan breeze:install blade
+
+# Install npm dependencies dan build
+npm install
+npm run build
+
+# Jalankan migration (Breeze menambah migration baru)
+php artisan migrate</code></pre>
+    </div>
+
+    <h3><span class="step-number">2</span> Apa yang Breeze Sediakan?</h3>
+    <p>Setelah install, Breeze otomatis membuat:</p>
+    <ul>
+        <li>🔐 Halaman <strong>Login</strong> (<span class="inline-code">/login</span>)</li>
+        <li>📝 Halaman <strong>Register</strong> (<span class="inline-code">/register</span>)</li>
+        <li>🔑 Halaman <strong>Forgot Password</strong> (<span class="inline-code">/forgot-password</span>)</li>
+        <li>👤 Halaman <strong>Profile</strong> (<span class="inline-code">/profile</span>)</li>
+        <li>📊 Halaman <strong>Dashboard</strong> (<span class="inline-code">/dashboard</span>)</li>
+        <li>Controllers: <span class="inline-code">Auth/</span> folder dengan semua auth controllers</li>
+        <li>Routes authentication di <span class="inline-code">routes/auth.php</span></li>
+    </ul>
+
+    <h3><span class="step-number">3</span> Modifikasi Tampilan Breeze ke Bootstrap 5</h3>
+    <p>Breeze secara default menggunakan Tailwind CSS. Kita perlu memodifikasi views agar menggunakan Bootstrap 5. Berikut contoh halaman login yang sudah dimodifikasi:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/auth/login.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.app')
+
+@section('title', 'Login')
+
+@section('content')
+&lt;div class="container"&gt;
+    &lt;div class="row justify-content-center min-vh-100 align-items-center"&gt;
+        &lt;div class="col-md-5"&gt;
+            &lt;div class="card shadow-sm border-0"&gt;
+                &lt;div class="card-body p-4"&gt;
+                    &lt;h3 class="text-center fw-bold mb-4"&gt;
+                        &lt;i class="bi bi-braces text-primary"&gt;&lt;/i&gt; Login
+                    &lt;/h3&gt;
+
+                    {{-- Session Status --}}
+                    @if (session('status'))
+                        &lt;div class="alert alert-success"&gt;{{ session('status') }}&lt;/div&gt;
+                    @endif
+
+                    &lt;form method="POST" action="{{ route('login') }}"&gt;
+                        @csrf
+
+                        &lt;div class="mb-3"&gt;
+                            &lt;label for="email" class="form-label"&gt;Email&lt;/label&gt;
+                            &lt;input type="email" name="email" id="email"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   value="{{ old('email') }}" required autofocus&gt;
+                            @error('email')
+                                &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                            @enderror
+                        &lt;/div&gt;
+
+                        &lt;div class="mb-3"&gt;
+                            &lt;label for="password" class="form-label"&gt;Password&lt;/label&gt;
+                            &lt;input type="password" name="password" id="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   required&gt;
+                            @error('password')
+                                &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                            @enderror
+                        &lt;/div&gt;
+
+                        &lt;div class="mb-3 form-check"&gt;
+                            &lt;input type="checkbox" name="remember" id="remember"
+                                   class="form-check-input"&gt;
+                            &lt;label class="form-check-label" for="remember"&gt;
+                                Ingat Saya
+                            &lt;/label&gt;
+                        &lt;/div&gt;
+
+                        &lt;div class="d-flex justify-content-between align-items-center"&gt;
+                            @if (Route::has('password.request'))
+                                &lt;a href="{{ route('password.request') }}" class="text-decoration-none small"&gt;
+                                    Lupa Password?
+                                &lt;/a&gt;
+                            @endif
+                            &lt;button type="submit" class="btn btn-primary"&gt;
+                                &lt;i class="bi bi-box-arrow-in-right"&gt;&lt;/i&gt; Login
+                            &lt;/button&gt;
+                        &lt;/div&gt;
+                    &lt;/form&gt;
+
+                    &lt;hr&gt;
+                    &lt;p class="text-center mb-0"&gt;
+                        Belum punya akun?
+                        &lt;a href="{{ route('register') }}" class="text-decoration-none"&gt;Register&lt;/a&gt;
+                    &lt;/p&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/auth/register.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.app')
+
+@section('title', 'Register')
+
+@section('content')
+&lt;div class="container"&gt;
+    &lt;div class="row justify-content-center min-vh-100 align-items-center"&gt;
+        &lt;div class="col-md-5"&gt;
+            &lt;div class="card shadow-sm border-0"&gt;
+                &lt;div class="card-body p-4"&gt;
+                    &lt;h3 class="text-center fw-bold mb-4"&gt;
+                        &lt;i class="bi bi-person-plus text-primary"&gt;&lt;/i&gt; Register
+                    &lt;/h3&gt;
+
+                    &lt;form method="POST" action="{{ route('register') }}"&gt;
+                        @csrf
+
+                        &lt;div class="mb-3"&gt;
+                            &lt;label for="name" class="form-label"&gt;Nama&lt;/label&gt;
+                            &lt;input type="text" name="name" id="name"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   value="{{ old('name') }}" required autofocus&gt;
+                            @error('name')
+                                &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                            @enderror
+                        &lt;/div&gt;
+
+                        &lt;div class="mb-3"&gt;
+                            &lt;label for="email" class="form-label"&gt;Email&lt;/label&gt;
+                            &lt;input type="email" name="email" id="email"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   value="{{ old('email') }}" required&gt;
+                            @error('email')
+                                &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                            @enderror
+                        &lt;/div&gt;
+
+                        &lt;div class="mb-3"&gt;
+                            &lt;label for="password" class="form-label"&gt;Password&lt;/label&gt;
+                            &lt;input type="password" name="password" id="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   required&gt;
+                            @error('password')
+                                &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                            @enderror
+                        &lt;/div&gt;
+
+                        &lt;div class="mb-3"&gt;
+                            &lt;label for="password_confirmation" class="form-label"&gt;Konfirmasi Password&lt;/label&gt;
+                            &lt;input type="password" name="password_confirmation"
+                                   id="password_confirmation" class="form-control" required&gt;
+                        &lt;/div&gt;
+
+                        &lt;button type="submit" class="btn btn-primary w-100"&gt;
+                            &lt;i class="bi bi-person-plus"&gt;&lt;/i&gt; Daftar
+                        &lt;/button&gt;
+                    &lt;/form&gt;
+
+                    &lt;hr&gt;
+                    &lt;p class="text-center mb-0"&gt;
+                        Sudah punya akun?
+                        &lt;a href="{{ route('login') }}" class="text-decoration-none"&gt;Login&lt;/a&gt;
+                    &lt;/p&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="troubleshoot">
+        <h4><i class="bi bi-bug"></i> Troubleshooting</h4>
+        <div class="troubleshoot-item">
+            <strong>❌ "Class 'Laravel\Breeze\...' not found"</strong>
+            <p>Jalankan <span class="inline-code">composer dump-autoload</span> lalu coba lagi.</p>
+        </div>
+        <div class="troubleshoot-item">
+            <strong>❌ Tampilan login masih pakai Tailwind</strong>
+            <p>Ganti isi file views di <span class="inline-code">resources/views/auth/</span> dengan kode Bootstrap di atas. Breeze memang default Tailwind, kita override manual.</p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="5">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 5</h4>
+        <label class="checklist-item" data-check="5-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Laravel Breeze terinstall</span>
+        </label>
+        <label class="checklist-item" data-check="5-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Halaman Login dan Register berfungsi</span>
+        </label>
+        <label class="checklist-item" data-check="5-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Tampilan auth dimodifikasi ke Bootstrap 5</span>
+        </label>
+        <label class="checklist-item" data-check="5-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Bisa register dan login user baru</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(5)"><i class="bi bi-check2-all"></i> Tandai Fase 5 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 6 — ADMIN PANEL -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-6" data-phase="6">
+    <div class="section-header">
+        <div class="section-badge">6</div>
+        <div class="section-header-text">
+            <h2>Halaman Admin Panel</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~90 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Menengah-Lanjut</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Membuat middleware untuk proteksi admin</li>
+            <li>Membuat layout admin dengan sidebar Bootstrap</li>
+            <li>Membuat dashboard admin dengan cards statistik</li>
+            <li>Implementasi CRUD lengkap (Posts/Articles)</li>
+            <li>Membuat halaman User Management</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Tambah Kolom Role di User</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan make:migration add_role_to_users_table --table=users</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> database/migrations/xxxx_add_role_to_users_table.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('role')->default('user')->after('email');
+            // Nilai: 'admin' atau 'user'
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('role');
+        });
+    }
+};</code></pre>
+    </div>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan migrate</code></pre>
+    </div>
+
+    <p>Update model User agar kolom role bisa diisi (fillable):</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Models/User.php (tambahkan 'role' ke $fillable)</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role',  // Tambahkan ini
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    // Helper method untuk cek admin
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+}</code></pre>
+    </div>
+
+    <h3><span class="step-number">2</span> Buat AdminMiddleware</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan make:middleware AdminMiddleware</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Http/Middleware/AdminMiddleware.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class AdminMiddleware
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        // Cek apakah user sudah login DAN role-nya admin
+        if (!auth()->check() || !auth()->user()->isAdmin()) {
+            abort(403, 'Akses ditolak. Anda bukan admin.');
+        }
+
+        return $next($request);
+    }
+}</code></pre>
+    </div>
+
+    <p>Daftarkan middleware di <span class="inline-code">bootstrap/app.php</span>:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> bootstrap/app.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware) {
+        // Daftarkan alias middleware
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
+        //
+    })->create();</code></pre>
+    </div>
+
+    <h3><span class="step-number">3</span> Buat Model & Migration Post</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Buat Model, Migration, Controller, dan FormRequest sekaligus
+php artisan make:model Post -mcr
+# -m = migration, -c = controller, -r = resource controller</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> database/migrations/xxxx_create_posts_table.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('posts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->text('content');
+            $table->string('image')->nullable();
+            $table->enum('status', ['draft', 'published'])->default('draft');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('posts');
+    }
+};</code></pre>
+    </div>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan migrate</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Models/Post.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class Post extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'title',
+        'slug',
+        'content',
+        'image',
+        'status',
+    ];
+
+    // Relasi: Post belongs to User
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // Auto-generate slug dari title
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($post) {
+            $post->slug = Str::slug($post->title) . '-' . Str::random(5);
+        });
+    }
+}</code></pre>
+    </div>
+
+    <h3><span class="step-number">4</span> Buat PostController (CRUD Lengkap)</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Http/Controllers/Admin/PostController.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Post;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class PostController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Post::with('user')->latest();
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $posts = $query->paginate(10)->withQueryString();
+
+        return view('admin.posts.index', compact('posts'));
+    }
+
+    public function create()
+    {
+        return view('admin.posts.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title'   => 'required|string|max:255',
+            'content' => 'required|string',
+            'status'  => 'required|in:draft,published',
+            'image'   => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        $validated['user_id'] = auth()->id();
+        $validated['slug'] = Str::slug($validated['title']) . '-' . Str::random(5);
+
+        // Handle image upload
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')
+                ->store('posts', 'public');
+        }
+
+        Post::create($validated);
+
+        return redirect()->route('admin.posts.index')
+            ->with('success', 'Post berhasil dibuat!');
+    }
+
+    public function edit(Post $post)
+    {
+        return view('admin.posts.edit', compact('post'));
+    }
+
+    public function update(Request $request, Post $post)
+    {
+        $validated = $request->validate([
+            'title'   => 'required|string|max:255',
+            'content' => 'required|string',
+            'status'  => 'required|in:draft,published',
+            'image'   => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        // Handle image upload
+        if ($request->hasFile('image')) {
+            // Hapus gambar lama
+            if ($post->image) {
+                Storage::disk('public')->delete($post->image);
+            }
+            $validated['image'] = $request->file('image')
+                ->store('posts', 'public');
+        }
+
+        $post->update($validated);
+
+        return redirect()->route('admin.posts.index')
+            ->with('success', 'Post berhasil diupdate!');
+    }
+
+    public function destroy(Post $post)
+    {
+        // Hapus gambar jika ada
+        if ($post->image) {
+            Storage::disk('public')->delete($post->image);
+        }
+
+        $post->delete();
+
+        return redirect()->route('admin.posts.index')
+            ->with('success', 'Post berhasil dihapus!');
+    }
+}</code></pre>
+    </div>
+
+    <h3><span class="step-number">5</span> Definisikan Admin Routes</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> routes/web.php (tambahkan admin routes)</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\UserController;
+
+// ======= Frontend Routes =======
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/about', [HomeController::class, 'about'])->name('about');
+Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+
+// ======= Admin Routes =======
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('posts', PostController::class)->except(['show']);
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+});
+
+// Auth routes (dari Breeze)
+require __DIR__.'/auth.php';</code></pre>
+    </div>
+
+    <h3><span class="step-number">6</span> Buat DashboardController</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Http/Controllers/Admin/DashboardController.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Post;
+use App\Models\User;
+
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        $stats = [
+            'total_users'    => User::count(),
+            'total_posts'    => Post::count(),
+            'published_posts'=> Post::where('status', 'published')->count(),
+            'draft_posts'    => Post::where('status', 'draft')->count(),
+        ];
+
+        $recent_posts = Post::with('user')->latest()->take(5)->get();
+
+        return view('admin.dashboard', compact('stats', 'recent_posts'));
+    }
+}</code></pre>
+    </div>
+
+    <h3><span class="step-number">7</span> Buat Layout Admin</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/layouts/admin.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.app')
+
+@section('content')
+&lt;div class="d-flex"&gt;
+    &lt;!-- Sidebar --&gt;
+    &lt;div class="bg-dark text-white vh-100 position-sticky top-0"
+         style="width: 260px; min-width: 260px;"&gt;
+        &lt;div class="p-3 border-bottom border-secondary"&gt;
+            &lt;h5 class="mb-0"&gt;
+                &lt;i class="bi bi-shield-lock"&gt;&lt;/i&gt; Admin Panel
+            &lt;/h5&gt;
+        &lt;/div&gt;
+        &lt;nav class="p-3"&gt;
+            &lt;ul class="nav flex-column"&gt;
+                &lt;li class="nav-item mb-1"&gt;
+                    &lt;a class="nav-link text-white {{ request()->routeIs('admin.dashboard') ? 'active bg-primary rounded' : '' }}"
+                       href="{{ route('admin.dashboard') }}"&gt;
+                        &lt;i class="bi bi-speedometer2 me-2"&gt;&lt;/i&gt; Dashboard
+                    &lt;/a&gt;
+                &lt;/li&gt;
+                &lt;li class="nav-item mb-1"&gt;
+                    &lt;a class="nav-link text-white {{ request()->routeIs('admin.posts.*') ? 'active bg-primary rounded' : '' }}"
+                       href="{{ route('admin.posts.index') }}"&gt;
+                        &lt;i class="bi bi-file-earmark-text me-2"&gt;&lt;/i&gt; Posts
+                    &lt;/a&gt;
+                &lt;/li&gt;
+                &lt;li class="nav-item mb-1"&gt;
+                    &lt;a class="nav-link text-white {{ request()->routeIs('admin.users.*') ? 'active bg-primary rounded' : '' }}"
+                       href="{{ route('admin.users.index') }}"&gt;
+                        &lt;i class="bi bi-people me-2"&gt;&lt;/i&gt; Users
+                    &lt;/a&gt;
+                &lt;/li&gt;
+            &lt;/ul&gt;
+
+            &lt;hr class="border-secondary"&gt;
+
+            &lt;ul class="nav flex-column"&gt;
+                &lt;li class="nav-item"&gt;
+                    &lt;a class="nav-link text-white" href="{{ url('/') }}"&gt;
+                        &lt;i class="bi bi-house me-2"&gt;&lt;/i&gt; Ke Website
+                    &lt;/a&gt;
+                &lt;/li&gt;
+                &lt;li class="nav-item"&gt;
+                    &lt;form method="POST" action="{{ route('logout') }}"&gt;
+                        @csrf
+                        &lt;button class="nav-link text-white border-0 bg-transparent w-100 text-start"&gt;
+                            &lt;i class="bi bi-box-arrow-left me-2"&gt;&lt;/i&gt; Logout
+                        &lt;/button&gt;
+                    &lt;/form&gt;
+                &lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/nav&gt;
+    &lt;/div&gt;
+
+    &lt;!-- Main Content --&gt;
+    &lt;div class="flex-grow-1"&gt;
+        &lt;!-- Topbar --&gt;
+        &lt;nav class="navbar navbar-light bg-white border-bottom px-4"&gt;
+            &lt;span class="navbar-text"&gt;
+                Halo, &lt;strong&gt;{{ auth()->user()->name }}&lt;/strong&gt;!
+            &lt;/span&gt;
+        &lt;/nav&gt;
+
+        &lt;!-- Page Content --&gt;
+        &lt;div class="p-4"&gt;
+            {{-- Flash Messages --}}
+            @if(session('success'))
+                &lt;div class="alert alert-success alert-dismissible fade show"&gt;
+                    &lt;i class="bi bi-check-circle"&gt;&lt;/i&gt; {{ session('success') }}
+                    &lt;button type="button" class="btn-close" data-bs-dismiss="alert"&gt;&lt;/button&gt;
+                &lt;/div&gt;
+            @endif
+
+            @if(session('error'))
+                &lt;div class="alert alert-danger alert-dismissible fade show"&gt;
+                    &lt;i class="bi bi-x-circle"&gt;&lt;/i&gt; {{ session('error') }}
+                    &lt;button type="button" class="btn-close" data-bs-dismiss="alert"&gt;&lt;/button&gt;
+                &lt;/div&gt;
+            @endif
+
+            @yield('admin-content')
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <h3><span class="step-number">8</span> Buat View Dashboard Admin</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/admin/dashboard.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.admin')
+
+@section('title', 'Dashboard Admin')
+
+@section('admin-content')
+&lt;h4 class="fw-bold mb-4"&gt;Dashboard&lt;/h4&gt;
+
+&lt;!-- Stats Cards --&gt;
+&lt;div class="row g-3 mb-4"&gt;
+    &lt;div class="col-md-3"&gt;
+        &lt;div class="card border-0 bg-primary text-white"&gt;
+            &lt;div class="card-body"&gt;
+                &lt;div class="d-flex justify-content-between"&gt;
+                    &lt;div&gt;
+                        &lt;h6 class="card-title"&gt;Total Users&lt;/h6&gt;
+                        &lt;h2 class="fw-bold"&gt;{{ $stats['total_users'] }}&lt;/h2&gt;
+                    &lt;/div&gt;
+                    &lt;i class="bi bi-people display-6 opacity-50"&gt;&lt;/i&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="col-md-3"&gt;
+        &lt;div class="card border-0 bg-success text-white"&gt;
+            &lt;div class="card-body"&gt;
+                &lt;div class="d-flex justify-content-between"&gt;
+                    &lt;div&gt;
+                        &lt;h6 class="card-title"&gt;Total Posts&lt;/h6&gt;
+                        &lt;h2 class="fw-bold"&gt;{{ $stats['total_posts'] }}&lt;/h2&gt;
+                    &lt;/div&gt;
+                    &lt;i class="bi bi-file-text display-6 opacity-50"&gt;&lt;/i&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="col-md-3"&gt;
+        &lt;div class="card border-0 bg-info text-white"&gt;
+            &lt;div class="card-body"&gt;
+                &lt;div class="d-flex justify-content-between"&gt;
+                    &lt;div&gt;
+                        &lt;h6 class="card-title"&gt;Published&lt;/h6&gt;
+                        &lt;h2 class="fw-bold"&gt;{{ $stats['published_posts'] }}&lt;/h2&gt;
+                    &lt;/div&gt;
+                    &lt;i class="bi bi-check-circle display-6 opacity-50"&gt;&lt;/i&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="col-md-3"&gt;
+        &lt;div class="card border-0 bg-warning text-dark"&gt;
+            &lt;div class="card-body"&gt;
+                &lt;div class="d-flex justify-content-between"&gt;
+                    &lt;div&gt;
+                        &lt;h6 class="card-title"&gt;Draft&lt;/h6&gt;
+                        &lt;h2 class="fw-bold"&gt;{{ $stats['draft_posts'] }}&lt;/h2&gt;
+                    &lt;/div&gt;
+                    &lt;i class="bi bi-pencil-square display-6 opacity-50"&gt;&lt;/i&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Recent Posts --&gt;
+&lt;div class="card border-0 shadow-sm"&gt;
+    &lt;div class="card-header bg-white fw-bold"&gt;
+        &lt;i class="bi bi-clock-history"&gt;&lt;/i&gt; Post Terbaru
+    &lt;/div&gt;
+    &lt;div class="card-body p-0"&gt;
+        &lt;table class="table table-hover mb-0"&gt;
+            &lt;thead class="table-light"&gt;
+                &lt;tr&gt;
+                    &lt;th&gt;Judul&lt;/th&gt;
+                    &lt;th&gt;Penulis&lt;/th&gt;
+                    &lt;th&gt;Status&lt;/th&gt;
+                    &lt;th&gt;Tanggal&lt;/th&gt;
+                &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
+                @forelse($recent_posts as $post)
+                &lt;tr&gt;
+                    &lt;td&gt;{{ $post->title }}&lt;/td&gt;
+                    &lt;td&gt;{{ $post->user->name }}&lt;/td&gt;
+                    &lt;td&gt;
+                        &lt;span class="badge bg-{{ $post->status === 'published' ? 'success' : 'secondary' }}"&gt;
+                            {{ ucfirst($post->status) }}
+                        &lt;/span&gt;
+                    &lt;/td&gt;
+                    &lt;td&gt;{{ $post->created_at->format('d M Y') }}&lt;/td&gt;
+                &lt;/tr&gt;
+                @empty
+                &lt;tr&gt;&lt;td colspan="4" class="text-center text-muted py-3"&gt;Belum ada post&lt;/td&gt;&lt;/tr&gt;
+                @endforelse
+            &lt;/tbody&gt;
+        &lt;/table&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <h3><span class="step-number">9</span> Buat Views CRUD Posts</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/admin/posts/index.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.admin')
+
+@section('title', 'Kelola Posts')
+
+@section('admin-content')
+&lt;div class="d-flex justify-content-between align-items-center mb-4"&gt;
+    &lt;h4 class="fw-bold mb-0"&gt;Kelola Posts&lt;/h4&gt;
+    &lt;a href="{{ route('admin.posts.create') }}" class="btn btn-primary"&gt;
+        &lt;i class="bi bi-plus-lg"&gt;&lt;/i&gt; Tambah Post
+    &lt;/a&gt;
+&lt;/div&gt;
+
+&lt;!-- Search & Filter --&gt;
+&lt;div class="card border-0 shadow-sm mb-4"&gt;
+    &lt;div class="card-body"&gt;
+        &lt;form method="GET" class="row g-3"&gt;
+            &lt;div class="col-md-6"&gt;
+                &lt;input type="text" name="search" class="form-control"
+                       placeholder="Cari judul post..."
+                       value="{{ request('search') }}"&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-3"&gt;
+                &lt;select name="status" class="form-select"&gt;
+                    &lt;option value=""&gt;Semua Status&lt;/option&gt;
+                    &lt;option value="published" {{ request('status') == 'published' ? 'selected' : '' }}&gt;Published&lt;/option&gt;
+                    &lt;option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}&gt;Draft&lt;/option&gt;
+                &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-3"&gt;
+                &lt;button type="submit" class="btn btn-outline-primary w-100"&gt;
+                    &lt;i class="bi bi-search"&gt;&lt;/i&gt; Filter
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Posts Table --&gt;
+&lt;div class="card border-0 shadow-sm"&gt;
+    &lt;div class="card-body p-0"&gt;
+        &lt;table class="table table-hover mb-0"&gt;
+            &lt;thead class="table-light"&gt;
+                &lt;tr&gt;
+                    &lt;th width="5%"&gt;#&lt;/th&gt;
+                    &lt;th width="35%"&gt;Judul&lt;/th&gt;
+                    &lt;th&gt;Penulis&lt;/th&gt;
+                    &lt;th&gt;Status&lt;/th&gt;
+                    &lt;th&gt;Tanggal&lt;/th&gt;
+                    &lt;th width="15%"&gt;Aksi&lt;/th&gt;
+                &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
+                @forelse($posts as $post)
+                &lt;tr&gt;
+                    &lt;td&gt;{{ $loop->iteration + ($posts->currentPage() - 1) * $posts->perPage() }}&lt;/td&gt;
+                    &lt;td&gt;{{ $post->title }}&lt;/td&gt;
+                    &lt;td&gt;{{ $post->user->name }}&lt;/td&gt;
+                    &lt;td&gt;
+                        &lt;span class="badge bg-{{ $post->status === 'published' ? 'success' : 'secondary' }}"&gt;
+                            {{ ucfirst($post->status) }}
+                        &lt;/span&gt;
+                    &lt;/td&gt;
+                    &lt;td&gt;{{ $post->created_at->format('d M Y') }}&lt;/td&gt;
+                    &lt;td&gt;
+                        &lt;a href="{{ route('admin.posts.edit', $post) }}"
+                           class="btn btn-sm btn-warning"&gt;
+                            &lt;i class="bi bi-pencil"&gt;&lt;/i&gt;
+                        &lt;/a&gt;
+                        &lt;form action="{{ route('admin.posts.destroy', $post) }}"
+                              method="POST" class="d-inline"
+                              onsubmit="return confirm('Yakin hapus post ini?')"&gt;
+                            @csrf
+                            @method('DELETE')
+                            &lt;button class="btn btn-sm btn-danger"&gt;
+                                &lt;i class="bi bi-trash"&gt;&lt;/i&gt;
+                            &lt;/button&gt;
+                        &lt;/form&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                @empty
+                &lt;tr&gt;
+                    &lt;td colspan="6" class="text-center text-muted py-4"&gt;
+                        Belum ada post. &lt;a href="{{ route('admin.posts.create') }}"&gt;Buat sekarang&lt;/a&gt;
+                    &lt;/td&gt;
+                &lt;/tr&gt;
+                @endforelse
+            &lt;/tbody&gt;
+        &lt;/table&gt;
+    &lt;/div&gt;
+    @if($posts->hasPages())
+    &lt;div class="card-footer bg-white"&gt;
+        {{ $posts->links() }}
+    &lt;/div&gt;
+    @endif
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/admin/posts/create.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.admin')
+
+@section('title', 'Tambah Post')
+
+@section('admin-content')
+&lt;h4 class="fw-bold mb-4"&gt;Tambah Post Baru&lt;/h4&gt;
+
+&lt;div class="card border-0 shadow-sm"&gt;
+    &lt;div class="card-body"&gt;
+        &lt;form action="{{ route('admin.posts.store') }}" method="POST"
+              enctype="multipart/form-data"&gt;
+            @csrf
+
+            &lt;div class="mb-3"&gt;
+                &lt;label for="title" class="form-label"&gt;Judul&lt;/label&gt;
+                &lt;input type="text" name="title" id="title"
+                       class="form-control @error('title') is-invalid @enderror"
+                       value="{{ old('title') }}" required&gt;
+                @error('title')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="mb-3"&gt;
+                &lt;label for="content" class="form-label"&gt;Konten&lt;/label&gt;
+                &lt;textarea name="content" id="content" rows="8"
+                          class="form-control @error('content') is-invalid @enderror"
+                          required&gt;{{ old('content') }}&lt;/textarea&gt;
+                @error('content')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="row"&gt;
+                &lt;div class="col-md-6 mb-3"&gt;
+                    &lt;label for="status" class="form-label"&gt;Status&lt;/label&gt;
+                    &lt;select name="status" id="status" class="form-select"&gt;
+                        &lt;option value="draft"&gt;Draft&lt;/option&gt;
+                        &lt;option value="published"&gt;Published&lt;/option&gt;
+                    &lt;/select&gt;
+                &lt;/div&gt;
+                &lt;div class="col-md-6 mb-3"&gt;
+                    &lt;label for="image" class="form-label"&gt;Gambar (opsional)&lt;/label&gt;
+                    &lt;input type="file" name="image" id="image"
+                           class="form-control @error('image') is-invalid @enderror"
+                           accept="image/*"&gt;
+                    @error('image')
+                        &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                    @enderror
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div class="d-flex gap-2"&gt;
+                &lt;button type="submit" class="btn btn-primary"&gt;
+                    &lt;i class="bi bi-save"&gt;&lt;/i&gt; Simpan
+                &lt;/button&gt;
+                &lt;a href="{{ route('admin.posts.index') }}" class="btn btn-secondary"&gt;Batal&lt;/a&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/admin/posts/edit.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.admin')
+
+@section('title', 'Edit Post')
+
+@section('admin-content')
+&lt;h4 class="fw-bold mb-4"&gt;Edit Post&lt;/h4&gt;
+
+&lt;div class="card border-0 shadow-sm"&gt;
+    &lt;div class="card-body"&gt;
+        &lt;form action="{{ route('admin.posts.update', $post) }}" method="POST"
+              enctype="multipart/form-data"&gt;
+            @csrf
+            @method('PUT')
+
+            &lt;div class="mb-3"&gt;
+                &lt;label for="title" class="form-label"&gt;Judul&lt;/label&gt;
+                &lt;input type="text" name="title" id="title"
+                       class="form-control @error('title') is-invalid @enderror"
+                       value="{{ old('title', $post->title) }}" required&gt;
+                @error('title')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="mb-3"&gt;
+                &lt;label for="content" class="form-label"&gt;Konten&lt;/label&gt;
+                &lt;textarea name="content" id="content" rows="8"
+                          class="form-control @error('content') is-invalid @enderror"
+                          required&gt;{{ old('content', $post->content) }}&lt;/textarea&gt;
+                @error('content')
+                    &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                @enderror
+            &lt;/div&gt;
+
+            &lt;div class="row"&gt;
+                &lt;div class="col-md-6 mb-3"&gt;
+                    &lt;label for="status" class="form-label"&gt;Status&lt;/label&gt;
+                    &lt;select name="status" id="status" class="form-select"&gt;
+                        &lt;option value="draft" {{ $post->status == 'draft' ? 'selected' : '' }}&gt;Draft&lt;/option&gt;
+                        &lt;option value="published" {{ $post->status == 'published' ? 'selected' : '' }}&gt;Published&lt;/option&gt;
+                    &lt;/select&gt;
+                &lt;/div&gt;
+                &lt;div class="col-md-6 mb-3"&gt;
+                    &lt;label for="image" class="form-label"&gt;Ganti Gambar&lt;/label&gt;
+                    &lt;input type="file" name="image" id="image" class="form-control" accept="image/*"&gt;
+                    @if($post->image)
+                        &lt;small class="text-muted"&gt;Gambar saat ini: {{ $post->image }}&lt;/small&gt;
+                    @endif
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div class="d-flex gap-2"&gt;
+                &lt;button type="submit" class="btn btn-primary"&gt;
+                    &lt;i class="bi bi-save"&gt;&lt;/i&gt; Update
+                &lt;/button&gt;
+                &lt;a href="{{ route('admin.posts.index') }}" class="btn btn-secondary"&gt;Batal&lt;/a&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="6">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 6</h4>
+        <label class="checklist-item" data-check="6-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Kolom role ditambahkan ke tabel users</span>
+        </label>
+        <label class="checklist-item" data-check="6-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">AdminMiddleware berfungsi</span>
+        </label>
+        <label class="checklist-item" data-check="6-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Layout admin dengan sidebar selesai</span>
+        </label>
+        <label class="checklist-item" data-check="6-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Dashboard admin menampilkan statistik</span>
+        </label>
+        <label class="checklist-item" data-check="6-5">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">CRUD Post berfungsi (Create, Read, Update, Delete)</span>
+        </label>
+        <label class="checklist-item" data-check="6-6">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Search & filter di halaman posts berfungsi</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(6)"><i class="bi bi-check2-all"></i> Tandai Fase 6 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 7 — FITUR TAMBAHAN -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-7" data-phase="7">
+    <div class="section-header">
+        <div class="section-badge">7</div>
+        <div class="section-header-text">
+            <h2>Fitur Tambahan</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~45 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Menengah</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Setup upload gambar dan storage link</li>
+            <li>Implementasi pagination Bootstrap</li>
+            <li>Membuat UserController untuk admin</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Setup Upload Gambar</h3>
+    <p>Laravel menyimpan file upload di folder <span class="inline-code">storage/app/public</span>. Agar bisa diakses dari browser, kita perlu membuat symbolic link:</p>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Buat symbolic link dari public/storage ke storage/app/public
+php artisan storage:link</code></pre>
+    </div>
+
+    <p>Sekarang file yang di-upload ke disk <span class="inline-code">public</span> bisa diakses melalui URL <span class="inline-code">/storage/namafile.jpg</span>. Contoh menampilkan gambar di Blade:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> Menampilkan gambar di Blade</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@if($post->image)
+    &lt;img src="{{ asset('storage/' . $post->image) }}"
+         alt="{{ $post->title }}"
+         class="img-fluid rounded"
+         style="max-height: 200px;"&gt;
+@endif</code></pre>
+    </div>
+
+    <h3><span class="step-number">2</span> Kustomisasi Pagination Bootstrap</h3>
+    <p>Secara default, Laravel menggunakan Tailwind untuk pagination. Ubah ke Bootstrap:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Providers/AppServiceProvider.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Providers;
+
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        // Gunakan Bootstrap 5 untuk pagination
+        Paginator::useBootstrapFive();
+    }
+}</code></pre>
+    </div>
+
+    <h3><span class="step-number">3</span> User Management (Admin)</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Http/Controllers/Admin/UserController.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class UserController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = User::latest();
+
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%')
+                  ->orWhere('email', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $users = $query->paginate(15)->withQueryString();
+
+        return view('admin.users.index', compact('users'));
+    }
+}</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> resources/views/admin/users/index.blade.php</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-html">@extends('layouts.admin')
+
+@section('title', 'Kelola Users')
+
+@section('admin-content')
+&lt;h4 class="fw-bold mb-4"&gt;Kelola Users&lt;/h4&gt;
+
+&lt;div class="card border-0 shadow-sm mb-4"&gt;
+    &lt;div class="card-body"&gt;
+        &lt;form method="GET" class="row g-3"&gt;
+            &lt;div class="col-md-9"&gt;
+                &lt;input type="text" name="search" class="form-control"
+                       placeholder="Cari nama atau email..."
+                       value="{{ request('search') }}"&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-3"&gt;
+                &lt;button class="btn btn-outline-primary w-100"&gt;
+                    &lt;i class="bi bi-search"&gt;&lt;/i&gt; Cari
+                &lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="card border-0 shadow-sm"&gt;
+    &lt;div class="card-body p-0"&gt;
+        &lt;table class="table table-hover mb-0"&gt;
+            &lt;thead class="table-light"&gt;
+                &lt;tr&gt;
+                    &lt;th&gt;#&lt;/th&gt;
+                    &lt;th&gt;Nama&lt;/th&gt;
+                    &lt;th&gt;Email&lt;/th&gt;
+                    &lt;th&gt;Role&lt;/th&gt;
+                    &lt;th&gt;Bergabung&lt;/th&gt;
+                &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
+                @foreach($users as $user)
+                &lt;tr&gt;
+                    &lt;td&gt;{{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}&lt;/td&gt;
+                    &lt;td&gt;{{ $user->name }}&lt;/td&gt;
+                    &lt;td&gt;{{ $user->email }}&lt;/td&gt;
+                    &lt;td&gt;
+                        &lt;span class="badge bg-{{ $user->role === 'admin' ? 'danger' : 'primary' }}"&gt;
+                            {{ ucfirst($user->role) }}
+                        &lt;/span&gt;
+                    &lt;/td&gt;
+                    &lt;td&gt;{{ $user->created_at->format('d M Y') }}&lt;/td&gt;
+                &lt;/tr&gt;
+                @endforeach
+            &lt;/tbody&gt;
+        &lt;/table&gt;
+    &lt;/div&gt;
+    @if($users->hasPages())
+    &lt;div class="card-footer bg-white"&gt;
+        {{ $users->links() }}
+    &lt;/div&gt;
+    @endif
+&lt;/div&gt;
+@endsection</code></pre>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="7">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 7</h4>
+        <label class="checklist-item" data-check="7-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Storage link dibuat (php artisan storage:link)</span>
+        </label>
+        <label class="checklist-item" data-check="7-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Upload gambar berfungsi</span>
+        </label>
+        <label class="checklist-item" data-check="7-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Pagination Bootstrap berfungsi</span>
+        </label>
+        <label class="checklist-item" data-check="7-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Halaman User Management tersedia</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(7)"><i class="bi bi-check2-all"></i> Tandai Fase 7 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 8 — OPTIMASI & PRODUCTION BUILD -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-8" data-phase="8">
+    <div class="section-header">
+        <div class="section-badge">8</div>
+        <div class="section-header-text">
+            <h2>Optimasi & Production Build</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~20 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Menengah</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Build assets untuk production dengan Vite</li>
+            <li>Mengoptimasi Laravel (config cache, route cache)</li>
+            <li>Menyiapkan .env untuk production</li>
+        </ul>
+    </div>
+
+    <h3><span class="step-number">1</span> Build Assets Production</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Build assets untuk production (minified & optimized)
+npm run build
+
+# Hasilnya ada di folder public/build/</code></pre>
+    </div>
+
+    <h3><span class="step-number">2</span> Konfigurasi .env Production</h3>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> .env (Production)</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-ini">APP_NAME="Laravel Admin App"
+APP_ENV=production
+APP_KEY=base64:YOUR_KEY_HERE
+APP_DEBUG=false
+APP_URL=https://yourdomain.com
+
+LOG_CHANNEL=stack
+LOG_LEVEL=error
+
+DB_CONNECTION=mysql
+DB_HOST=your-db-host
+DB_PORT=3306
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database</code></pre>
+    </div>
+
+    <div class="callout danger">
+        <div class="callout-icon"><i class="bi bi-exclamation-octagon"></i></div>
+        <div class="callout-content">
+            <h5>PENTING: APP_DEBUG=false</h5>
+            <p>Di production, <strong>selalu</strong> set <span class="inline-code">APP_DEBUG=false</span>. Jika true, error detail bisa terexpose ke publik termasuk credentials database!</p>
+        </div>
+    </div>
+
+    <h3><span class="step-number">3</span> Cache Optimization</h3>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal — Optimasi Production</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Cache konfigurasi (menggabungkan semua config ke satu file)
+php artisan config:cache
+
+# Cache routes (mempercepat route resolution)
+php artisan route:cache
+
+# Cache views (compile semua Blade templates)
+php artisan view:cache
+
+# Optimasi autoloader Composer
+composer install --optimize-autoloader --no-dev
+
+# Buat symbolic link storage
+php artisan storage:link
+
+# Jalankan migration di production
+php artisan migrate --force</code></pre>
+    </div>
+
+    <div class="callout tip">
+        <div class="callout-icon"><i class="bi bi-lightbulb"></i></div>
+        <div class="callout-content">
+            <h5>Clear Cache saat Development</h5>
+            <p>Jika kamu kembali ke development, jalankan: <span class="inline-code">php artisan config:clear && php artisan route:clear && php artisan view:clear</span></p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="8">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 8</h4>
+        <label class="checklist-item" data-check="8-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">npm run build berhasil tanpa error</span>
+        </label>
+        <label class="checklist-item" data-check="8-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">.env production dikonfigurasi (APP_DEBUG=false)</span>
+        </label>
+        <label class="checklist-item" data-check="8-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Cache optimization dijalankan</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(8)"><i class="bi bi-check2-all"></i> Tandai Fase 8 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FASE 9 — DEPLOY -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="fase-9" data-phase="9">
+    <div class="section-header">
+        <div class="section-badge">9</div>
+        <div class="section-header-text">
+            <h2>Deploy ke Production</h2>
+            <div class="section-meta">
+                <span><i class="bi bi-clock"></i> ~45 menit</span>
+                <span><i class="bi bi-bar-chart"></i> Lanjut</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-objective">
+        <h4><i class="bi bi-bullseye"></i> Tujuan Fase Ini</h4>
+        <ul>
+            <li>Memahami bahwa Laravel butuh server backend (tidak bisa langsung di GitHub Pages)</li>
+            <li>Deploy ke Railway (platform gratis) step by step</li>
+            <li>Mengetahui opsi deployment alternatif</li>
+        </ul>
+    </div>
+
+    <div class="callout warning">
+        <div class="callout-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="callout-content">
+            <h5>Laravel ≠ Static Site</h5>
+            <p>Laravel adalah framework backend PHP yang membutuhkan server. <strong>Tidak bisa langsung di-deploy ke GitHub Pages</strong> karena GitHub Pages hanya mendukung file statis (HTML/CSS/JS). Kita perlu platform yang mendukung PHP.</p>
+        </div>
+    </div>
+
+    <h3><span class="step-number">1</span> Opsi Deployment</h3>
+
+    <table>
+        <thead>
+            <tr><th>Platform</th><th>Harga</th><th>Database</th><th>Keterangan</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Railway</strong></td><td>Free trial $5/bulan</td><td>MySQL/PostgreSQL</td><td>Recommended untuk pemula</td></tr>
+            <tr><td><strong>Render</strong></td><td>Free tier</td><td>PostgreSQL</td><td>Mudah, free plan terbatas</td></tr>
+            <tr><td><strong>Laravel Cloud</strong></td><td>Berbayar</td><td>Managed</td><td>Official dari Laravel</td></tr>
+            <tr><td><strong>DigitalOcean</strong></td><td>$4-6/bulan</td><td>MySQL</td><td>VPS, full control</td></tr>
+            <tr><td><strong>Shared Hosting</strong></td><td>$1-5/bulan</td><td>MySQL</td><td>cPanel, Niagahoster dll</td></tr>
+        </tbody>
+    </table>
+
+    <h3><span class="step-number">2</span> Deploy ke Railway (Step by Step)</h3>
+
+    <h4>A. Persiapan Project</h4>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> app/Providers/AppServiceProvider.php (tambah force HTTPS)</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-php">&lt;?php
+
+namespace App\Providers;
+
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void {}
+
+    public function boot(): void
+    {
+        Paginator::useBootstrapFive();
+
+        // Force HTTPS di production
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+    }
+}</code></pre>
+    </div>
+
+    <h4>B. Push ke GitHub</h4>
+
+    <div class="code-block terminal">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash"># Inisiasi Git (jika belum)
+git init
+
+# Tambahkan semua file
+git add .
+
+# Commit
+git commit -m "Initial commit: Laravel 12 Admin App"
+
+# Buat repo di GitHub, lalu:
+git remote add origin https://github.com/username/laravel-admin-app.git
+git branch -M main
+git push -u origin main</code></pre>
+    </div>
+
+    <h4>C. Setup Railway</h4>
+    <ol>
+        <li>Buka <a href="https://railway.app" target="_blank" style="color:var(--laravel-red)">railway.app</a> dan buat akun (login via GitHub)</li>
+        <li>Klik <strong>"New Project"</strong> → <strong>"Empty Project"</strong></li>
+        <li>Klik <strong>"Create"</strong> → <strong>"Database"</strong> → pilih <strong>"MySQL"</strong></li>
+        <li>Klik <strong>"Create"</strong> → <strong>"GitHub Repo"</strong> → pilih repo Laravel kamu</li>
+        <li>Railway akan mendeteksi project Laravel dari file <span class="inline-code">artisan</span></li>
+    </ol>
+
+    <h4>D. Set Environment Variables di Railway</h4>
+    <p>Pada service Laravel, buka tab <strong>Variables</strong> dan tambahkan:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">📄</span> Railway Environment Variables</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-ini">APP_NAME="Laravel Admin App"
+APP_ENV=production
+APP_KEY=base64:GENERATE_VIA_php_artisan_key:generate_--show
+APP_DEBUG=false
+APP_URL=https://your-app.up.railway.app
+
+DB_CONNECTION=mysql
+DB_HOST=mysql.railway.internal
+DB_PORT=3306
+DB_DATABASE=railway
+DB_USERNAME=root
+DB_PASSWORD=${{MySQL.MYSQL_ROOT_PASSWORD}}
+
+SESSION_DRIVER=database
+CACHE_STORE=database</code></pre>
+    </div>
+
+    <h4>E. Custom Build & Start Commands</h4>
+    <p>Di Railway, masuk ke Settings service Laravel:</p>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">⚙️</span> Railway Settings → Build Command</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">composer install --no-dev --optimize-autoloader && npm install && npm run build && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache</code></pre>
+    </div>
+
+    <div class="code-block">
+        <div class="code-block-header">
+            <span class="file-label"><span class="file-icon">⚙️</span> Railway Settings → Start Command</span>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+        </div>
+        <pre><code class="language-bash">php artisan serve --host=0.0.0.0 --port=$PORT</code></pre>
+    </div>
+
+    <h4>F. Generate Domain</h4>
+    <p>Setelah deploy berhasil, di tab <strong>Settings → Networking</strong>, klik <strong>"Generate Domain"</strong>. Railway akan memberikan URL seperti <span class="inline-code">your-app.up.railway.app</span>.</p>
+
+    <h3><span class="step-number">3</span> Opsi Alternatif: GitHub Pages untuk Frontend Statis</h3>
+
+    <div class="callout info">
+        <div class="callout-icon"><i class="bi bi-info-circle"></i></div>
+        <div class="callout-content">
+            <h5>Kapan Pakai GitHub Pages?</h5>
+            <p>Jika kamu ingin <strong>memisahkan</strong> frontend dan backend: deploy backend Laravel ke Railway/Render sebagai API, lalu buat frontend terpisah (React/Vue/static HTML) yang dihosting di GitHub Pages. Frontend mengkonsumsi API via fetch/axios.</p>
+        </div>
+    </div>
+
+    <div class="phase-checklist" data-phase-id="9">
+        <h4><i class="bi bi-check2-square"></i> Checklist Fase 9</h4>
+        <label class="checklist-item" data-check="9-1">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Force HTTPS di AppServiceProvider</span>
+        </label>
+        <label class="checklist-item" data-check="9-2">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Project di-push ke GitHub</span>
+        </label>
+        <label class="checklist-item" data-check="9-3">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Akun Railway dibuat dan project di-setup</span>
+        </label>
+        <label class="checklist-item" data-check="9-4">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Environment variables dikonfigurasi</span>
+        </label>
+        <label class="checklist-item" data-check="9-5">
+            <input type="checkbox"><div class="checklist-box"></div>
+            <span class="checklist-label">Deploy berhasil dan website bisa diakses online! 🎉</span>
+        </label>
+        <button class="mark-done-btn" onclick="markPhaseComplete(9)"><i class="bi bi-check2-all"></i> Tandai Fase 9 Selesai</button>
+    </div>
+</section>
+
+<!-- ======================================================================== -->
+<!-- FAQ -->
+<!-- ======================================================================== -->
+<section class="tutorial-section" id="faq" data-phase="faq">
+    <div class="section-header">
+        <div class="section-badge"><i class="bi bi-question-lg" style="font-size:1.2rem"></i></div>
+        <div class="section-header-text">
+            <h2>FAQ (Pertanyaan yang Sering Diajukan)</h2>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Apakah Laravel 12 banyak breaking changes dari Laravel 11?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Tidak. Laravel 12 dirancang sebagai <strong>"zero-breaking change"</strong> release. Fokusnya pada peningkatan performa, keamanan, dan developer experience. Kode yang ditulis untuk Laravel 11 umumnya bisa langsung jalan di Laravel 12 tanpa perubahan.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Kenapa Breeze bukan starter kit default di Laravel 12?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Laravel 12 memperkenalkan starter kit baru berbasis React, Vue, dan Livewire yang di-fetch dari repository terpisah. Breeze dan Jetstream masih bisa diinstall manual via Composer, namun tidak lagi ditawarkan di installer. Breeze masih kompatibel dengan Laravel 12.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Bisakah saya menggunakan Tailwind CSS alih-alih Bootstrap?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Tentu! Tailwind CSS bahkan sudah jadi default di Laravel (Breeze, starter kits). Tutorial ini menggunakan Bootstrap agar bisa dipakai oleh developer yang lebih familiar dengan Bootstrap. Konsep controller, route, model, dan middleware tetap sama apapun CSS framework yang digunakan.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Apakah SQLite bisa dipakai untuk production?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Untuk aplikasi skala kecil hingga menengah, SQLite bisa dipakai di production. Namun untuk aplikasi dengan traffic tinggi dan banyak concurrent writes, MySQL atau PostgreSQL lebih disarankan. Railway menyediakan MySQL/PostgreSQL secara gratis.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Bagaimana cara menambahkan fitur email verification?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Laravel Breeze sudah mendukung email verification. Pastikan model User mengimplementasikan <span class="inline-code">MustVerifyEmail</span> interface, lalu uncomment middleware <span class="inline-code">'verified'</span> di route yang ingin diproteksi. Konfigurasi SMTP di <span class="inline-code">.env</span> (gunakan Mailtrap untuk testing).</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Berapa versi PHP minimum untuk Laravel 12?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Laravel 12 membutuhkan minimal <strong>PHP 8.2</strong>. Kompatibel dengan PHP 8.3 dan PHP 8.4. Disarankan menggunakan versi PHP terbaru untuk performa dan fitur terbaik.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Bagaimana cara setup custom domain di Railway?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Di Railway, buka service → Settings → Networking → Custom Domain. Masukkan domain kamu (misal: <span class="inline-code">app.example.com</span>). Railway akan memberikan CNAME record yang perlu kamu tambahkan di DNS registrar (Cloudflare, Namecheap, dll). Setelah DNS propagation (15 menit–24 jam), domain kamu sudah aktif dengan SSL otomatis.</p>
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+            Bagaimana cara menjadikan user pertama sebagai admin?
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+            <p>Gunakan seeder atau jalankan di tinker:</p>
+            <div class="code-block terminal" style="margin-top:0.5rem">
+                <div class="code-block-header">
+                    <span class="file-label"><span class="file-icon">💻</span> Terminal</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                </div>
+                <pre><code class="language-bash">php artisan tinker
+> App\Models\User::where('email','admin@example.com')->update(['role'=>'admin']);</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="tutorial-footer">
+    <p><i class="bi bi-heart-fill" style="color:var(--laravel-red)"></i> Dibuat dengan semangat untuk komunitas developer Indonesia</p>
+    <p>Tutorial Laravel 12 — Admin Panel & Frontend &copy; 2025</p>
+    <p>
+        <a href="https://laravel.com/docs/12.x" target="_blank">Laravel Docs</a> ·
+        <a href="https://getbootstrap.com/docs/5.3/" target="_blank">Bootstrap Docs</a> ·
+        <a href="https://railway.app" target="_blank">Railway</a>
+    </p>
+</footer>
+
+</div><!-- /.content-wrapper -->
+</main>
+
+<!-- Back to top -->
+<button id="back-to-top" onclick="scrollToTop()"><i class="bi bi-arrow-up"></i></button>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Highlight.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/ini.min.js"></script>
+
+<script>
+// ===== TUTORIAL DATA =====
+const phases = [
+    { id: 0, title: 'Persiapan Environment', items: [
+        { id: 'install-php', label: 'Install PHP 8.2+' },
+        { id: 'install-composer', label: 'Install Composer' },
+        { id: 'install-node', label: 'Install Node.js' },
+        { id: 'install-git', label: 'Install Git' },
+        { id: 'cek-versi', label: 'Cek Semua Versi' },
+    ]},
+    { id: 1, title: 'Inisialisasi Project', items: [
+        { id: 'buat-project', label: 'Buat Project Baru' },
+        { id: 'struktur-folder', label: 'Struktur Folder' },
+        { id: 'konfigurasi-env', label: 'Konfigurasi .env' },
+        { id: 'migration-awal', label: 'Migration Awal' },
+    ]},
+    { id: 2, title: 'Setup Database', items: [
+        { id: 'pilih-database', label: 'MySQL vs SQLite' },
+        { id: 'pahami-migration', label: 'Memahami Migration' },
+        { id: 'seeder-factory', label: 'Seeder & Factory' },
+    ]},
+    { id: 3, title: 'Install Bootstrap 5', items: [
+        { id: 'install-npm', label: 'Install via NPM' },
+        { id: 'import-bootstrap', label: 'Import di Assets' },
+        { id: 'config-vite', label: 'Konfigurasi Vite' },
+        { id: 'layout-blade', label: 'Layout Blade Utama' },
+    ]},
+    { id: 4, title: 'Halaman Frontend', items: [
+        { id: 'layout-frontend', label: 'Layout Frontend' },
+        { id: 'controller-routes', label: 'Controllers & Routes' },
+        { id: 'view-home', label: 'Halaman Home' },
+        { id: 'view-contact', label: 'Form Contact + Validasi' },
+    ]},
+    { id: 5, title: 'Autentikasi (Breeze)', items: [
+        { id: 'install-breeze', label: 'Install Laravel Breeze' },
+        { id: 'fitur-breeze', label: 'Fitur yang Tersedia' },
+        { id: 'modif-bootstrap', label: 'Modifikasi ke Bootstrap' },
+    ]},
+    { id: 6, title: 'Admin Panel', items: [
+        { id: 'role-user', label: 'Kolom Role di Users' },
+        { id: 'middleware-admin', label: 'AdminMiddleware' },
+        { id: 'model-post', label: 'Model & Migration Post' },
+        { id: 'crud-post', label: 'CRUD Post Controller' },
+        { id: 'layout-admin', label: 'Layout Admin Sidebar' },
+        { id: 'dashboard-admin', label: 'Dashboard Admin' },
+        { id: 'view-crud', label: 'Views CRUD Posts' },
+    ]},
+    { id: 7, title: 'Fitur Tambahan', items: [
+        { id: 'upload-gambar', label: 'Upload Gambar' },
+        { id: 'pagination', label: 'Pagination Bootstrap' },
+        { id: 'user-management', label: 'User Management' },
+    ]},
+    { id: 8, title: 'Optimasi & Build', items: [
+        { id: 'build-production', label: 'Build Assets Production' },
+        { id: 'env-production', label: 'Konfigurasi .env Production' },
+        { id: 'cache-optimization', label: 'Cache Optimization' },
+    ]},
+    { id: 9, title: 'Deploy ke Production', items: [
+        { id: 'opsi-deploy', label: 'Opsi Deployment' },
+        { id: 'deploy-railway', label: 'Deploy ke Railway' },
+        { id: 'github-pages', label: 'GitHub Pages (Alternatif)' },
+    ]},
+];
+
+// ===== SIDEBAR NAVIGATION =====
+function buildSidebar() {
+    const nav = document.getElementById('sidebar-nav');
+    let html = '';
+
+    phases.forEach(phase => {
+        html += `<div class="nav-phase" data-nav-phase="${phase.id}">
+            <div class="nav-phase-title" onclick="togglePhaseNav(${phase.id})">
+                <span class="phase-badge">${phase.id}</span>
+                <span>Fase ${phase.id}: ${phase.title}</span>
+            </div>
+            <ul class="nav-phase-items" id="nav-items-${phase.id}">`;
+
+        phase.items.forEach(item => {
+            html += `<li data-nav-search="${item.label.toLowerCase()}">
+                <a href="#fase-${phase.id}" data-section="${phase.id}-${item.id}">
+                    <span class="nav-check" id="nav-check-${phase.id}-${item.id}"></span>
+                    ${item.label}
+                </a>
+            </li>`;
+        });
+
+        html += `</ul></div>`;
+    });
+
+    // FAQ
+    html += `<div class="nav-phase" data-nav-phase="faq">
+        <div class="nav-phase-title" onclick="document.getElementById('faq').scrollIntoView({behavior:'smooth'})">
+            <span class="phase-badge"><i class="bi bi-question-lg" style="font-size:0.7rem"></i></span>
+            <span>FAQ</span>
+        </div>
+    </div>`;
+
+    nav.innerHTML = html;
+}
+
+function togglePhaseNav(phaseId) {
+    const items = document.getElementById(`nav-items-${phaseId}`);
+    if (items) {
+        items.classList.toggle('collapsed');
+    }
+}
+
+// ===== SEARCH =====
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('sidebar-search-input');
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        const allItems = document.querySelectorAll('.nav-phase-items li');
+        const allPhases = document.querySelectorAll('.nav-phase');
+
+        if (!query) {
+            allItems.forEach(li => li.style.display = '');
+            allPhases.forEach(p => p.style.display = '');
+            document.querySelectorAll('.nav-phase-items').forEach(ul => ul.classList.remove('collapsed'));
+            return;
+        }
+
+        allPhases.forEach(phase => {
+            const items = phase.querySelectorAll('li');
+            let hasMatch = false;
+            items.forEach(li => {
+                const text = li.getAttribute('data-nav-search') || '';
+                if (text.includes(query)) {
+                    li.style.display = '';
+                    hasMatch = true;
+                } else {
+                    li.style.display = 'none';
+                }
+            });
+            phase.style.display = hasMatch ? '' : 'none';
+            const ul = phase.querySelector('.nav-phase-items');
+            if (ul && hasMatch) ul.classList.remove('collapsed');
+        });
+    });
+});
+
+// ===== TABS =====
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('tab-btn')) {
+        const tabGroup = e.target.closest('.custom-tabs');
+        const tab = e.target.getAttribute('data-tab');
+
+        tabGroup.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        tabGroup.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+        e.target.classList.add('active');
+        tabGroup.querySelector(`[data-tab-content="${tab}"]`).classList.add('active');
+    }
+});
+
+// ===== COPY CODE =====
+function copyCode(btn) {
+    const codeBlock = btn.closest('.code-block');
+    const code = codeBlock.querySelector('code').textContent;
+
+    navigator.clipboard.writeText(code).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="bi bi-check2"></i> Copied!';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="bi bi-clipboard"></i> Copy';
+        }, 2000);
+    }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="bi bi-check2"></i> Copied!';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="bi bi-clipboard"></i> Copy';
+        }, 2000);
+    });
+}
+
+// ===== CHECKLIST & PROGRESS =====
+function getCheckedItems() {
+    return JSON.parse(localStorage.getItem('laravel12-tutorial-checks') || '{}');
+}
+
+function saveCheckedItems(items) {
+    localStorage.setItem('laravel12-tutorial-checks', JSON.stringify(items));
+}
+
+function getCompletedPhases() {
+    return JSON.parse(localStorage.getItem('laravel12-tutorial-phases') || '{}');
+}
+
+function saveCompletedPhases(phases) {
+    localStorage.setItem('laravel12-tutorial-phases', JSON.stringify(phases));
+}
+
+function initChecklists() {
+    const checked = getCheckedItems();
+    document.querySelectorAll('.checklist-item').forEach(item => {
+        const key = item.getAttribute('data-check');
+        if (checked[key]) {
+            item.classList.add('checked');
+            item.querySelector('input').checked = true;
+        }
+
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            this.classList.toggle('checked');
+            const input = this.querySelector('input');
+            input.checked = !input.checked;
+
+            const items = getCheckedItems();
+            items[key] = input.checked;
+            saveCheckedItems(items);
+            updateProgress();
+        });
+    });
+
+    // Mark done buttons
+    const completedPhases = getCompletedPhases();
+    document.querySelectorAll('.mark-done-btn').forEach(btn => {
+        const phaseId = btn.closest('.phase-checklist').getAttribute('data-phase-id');
+        if (completedPhases[phaseId]) {
+            btn.classList.add('completed');
+            btn.innerHTML = '<i class="bi bi-check2-all"></i> Fase Selesai ✅';
+        }
+    });
+
+    updateProgress();
+}
+
+function markPhaseComplete(phaseId) {
+    const phases = getCompletedPhases();
+    phases[phaseId] = true;
+    saveCompletedPhases(phases);
+
+    // Check all items in this phase
+    const items = getCheckedItems();
+    document.querySelectorAll(`.phase-checklist[data-phase-id="${phaseId}"] .checklist-item`).forEach(item => {
+        const key = item.getAttribute('data-check');
+        items[key] = true;
+        item.classList.add('checked');
+        item.querySelector('input').checked = true;
+    });
+    saveCheckedItems(items);
+
+    // Update button
+    const btn = document.querySelector(`.phase-checklist[data-phase-id="${phaseId}"] .mark-done-btn`);
+    btn.classList.add('completed');
+    btn.innerHTML = '<i class="bi bi-check2-all"></i> Fase Selesai ✅';
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const allChecks = document.querySelectorAll('.checklist-item');
+    const checkedCount = document.querySelectorAll('.checklist-item.checked').length;
+    const total = allChecks.length;
+    const percent = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+
+    document.getElementById('progress-percent').textContent = percent + '%';
+    document.getElementById('progress-fill').style.width = percent + '%';
+
+    // Update nav checks
+    const checked = getCheckedItems();
+    const completedPhases = getCompletedPhases();
+
+    // Visually update sidebar nav checks
+    phases.forEach(phase => {
+        phase.items.forEach(item => {
+            const navCheck = document.getElementById(`nav-check-${phase.id}-${item.id}`);
+            if (navCheck) {
+                if (completedPhases[phase.id]) {
+                    navCheck.classList.add('checked');
+                    navCheck.innerHTML = '✓';
+                }
+            }
+        });
+    });
+}
+
+// ===== FAQ TOGGLE =====
+function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const isOpen = answer.classList.contains('show');
+
+    // Close all
+    document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('show'));
+    document.querySelectorAll('.faq-question').forEach(q => q.classList.remove('active'));
+
+    if (!isOpen) {
+        answer.classList.add('show');
+        btn.classList.add('active');
+    }
+}
+
+// ===== SCROLL PROGRESS =====
+function updateScrollProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    document.getElementById('progress-bar').style.width = scrollPercent + '%';
+
+    // Back to top button
+    const backToTop = document.getElementById('back-to-top');
+    if (scrollTop > 400) {
+        backToTop.classList.add('show');
+    } else {
+        backToTop.classList.remove('show');
+    }
+}
+
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== MOBILE SIDEBAR =====
+const sidebar = document.getElementById('sidebar');
+const mobileToggle = document.getElementById('mobile-toggle');
+const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+mobileToggle.addEventListener('click', function() {
+    sidebar.classList.toggle('open');
+    sidebarOverlay.classList.toggle('show');
+});
+
+sidebarOverlay.addEventListener('click', function() {
+    sidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('show');
+});
+
+// Close sidebar on nav click (mobile)
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.nav-phase-items a') && window.innerWidth <= 991) {
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('show');
+    }
+});
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', function() {
+    buildSidebar();
+    initChecklists();
+    hljs.highlightAll();
+    updateScrollProgress();
+});
+
+window.addEventListener('scroll', updateScrollProgress);
+</script>
+
+</body>
+</html>
